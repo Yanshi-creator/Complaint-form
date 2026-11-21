@@ -1,83 +1,191 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Tech Dashboard | Rama Electronics</title>
+    <meta name="theme-color" content="#0b2a5b">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: sans-serif; background: #f0f2f5; padding: 10px; margin: 0; }
-        .header { background: #004085; color: white; padding: 15px; text-align: center; margin-bottom: 20px; position: relative; }
-        .logout-btn { position: absolute; right: 15px; top: 15px; background: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; cursor: pointer; }
-        
-        #login-screen { max-width: 350px; margin: 60px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; }
-        .login-input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
-        .login-btn { background: #007bff; color: white; padding: 12px; border: none; width: 100%; font-size: 16px; font-weight: bold; border-radius: 6px; cursor: pointer; }
-        
-        .welcome-bar { background: #343a40; color: white; padding: 12px; border-radius: 8px; margin-bottom: 15px; text-transform: uppercase; font-size: 16px; font-weight: bold; text-align: center; display: flex; justify-content: space-between; align-items: center;}
-        .job-count { background: #ffc107; color: #000; padding: 2px 8px; border-radius: 10px; font-size: 12px; }
+        :root {
+            --navy: #0b2a5b; --navy-2: #12397a; --blue: #1f6feb; --blue-soft: #e8f0fe;
+            --red: #d7262d; --red-soft: #fdecec; --ink: #14171f; --ink-2: #3d4452; --mute: #6b7280;
+            --line: #e3e6ec; --bg: #f3f5f9; --card: #fff; --ok: #138a4b; --ok-soft: #e7f6ee;
+            --amber: #9a6500; --amber-soft: #fff4d6; --wa: #25d366;
+            --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--bg); color: var(--ink); font: 400 15px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+        [hidden] { display: none !important; }
+        button { font: inherit; cursor: pointer; }
+        a { color: inherit; }
 
-        /* --- NEW TAB & FILTER STYLES --- */
-        .tab-container { display: flex; gap: 5px; margin-bottom: 10px; }
-        .tab-btn { flex: 1; padding: 12px; background: #e9ecef; border: 1px solid #ccc; border-radius: 6px; cursor: pointer; font-weight: bold; color: #555; transition: 0.2s; }
-        .tab-btn.active { background: #007bff; color: white; border-color: #007bff; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
-        .filter-bar { background: white; padding: 10px; border-radius: 8px; border: 1px solid #ddd; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
-        .area-select { flex: 1; padding: 8px; border-radius: 4px; border: 1px solid #ccc; font-weight: bold; color: #004085; }
+        .header { position: sticky; top: 0; z-index: 10; background: linear-gradient(160deg, var(--navy), var(--navy-2)); color: #fff; padding: 12px 16px; padding-top: max(12px, env(safe-area-inset-top)); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .header h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: 0.06em; }
+        .header small { display: block; font-size: 11px; opacity: 0.75; letter-spacing: 0.12em; text-transform: uppercase; }
+        .logout-btn { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.25); padding: 7px 12px; border-radius: 8px; font-size: 13px; font-weight: 600; }
 
-        .card { background: white; padding: 15px; margin-bottom: 15px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-top: 5px solid #007bff; position: relative; }
-        .status-Completed { border-top-color: #28a745; opacity: 0.8; background: #f9fff9; }
-        .status-Incomplete { border-top-color: #dc3545; opacity: 0.8; background: #fff5f5; }
-        
-        .cno-badge { background: #e3f2fd; color: #004085; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; border: 1px solid #b8daff; display: inline-block; }
-        .time-badge { font-size: 11px; color: #666; font-weight: bold; margin-left: 5px; display: inline-block; }
-        .shop-tag { color: #d32f2f; font-weight: bold; display: block; margin: 8px 0 5px 0; font-size: 14px; }
-        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; font-size: 13px; background: #f8f9fa; padding: 8px; border-radius: 6px; }
-        .prob-box { background: #fff9c4; padding: 10px; border-radius: 8px; margin-top: 10px; border-left: 4px solid #fbc02d; font-size: 14px; }
-        
-        .remark-box { width: 100%; padding: 10px; margin-top: 15px; border: 2px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; font-family: sans-serif; resize: vertical; }
+        #login-screen { max-width: 360px; margin: 56px auto; background: var(--card); padding: 28px 22px; border-radius: 16px; box-shadow: 0 10px 30px rgba(11,42,91,0.10); }
+        #login-screen h2 { margin: 0 0 4px; color: var(--navy); }
+        #login-screen p { color: var(--mute); font-size: 14px; margin: 0 0 18px; }
+        .login-input { width: 100%; padding: 13px 14px; margin-bottom: 12px; border: 1.5px solid var(--line); border-radius: 10px; font: 400 16px var(--font); }
+        .login-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(31,111,235,0.15); }
+        .login-btn { width: 100%; padding: 14px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; font-weight: 700; font-size: 16px; }
+        #login-error { color: var(--red); font-size: 14px; margin-top: 10px; }
+
+        #dashboard { max-width: 640px; margin: 0 auto; padding: 14px 12px 40px; }
+        .hello { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+        .hello h2 { margin: 0; font-size: 20px; }
+        .hello p { margin: 2px 0 0; color: var(--mute); font-size: 13px; }
+        .refresh { border: 1.5px solid var(--line); background: var(--card); border-radius: 10px; padding: 8px 12px; font-weight: 600; font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+        .stat { background: var(--card); border-radius: 12px; padding: 10px 12px; border: 1px solid var(--line); }
+        .stat b { display: block; font-size: 22px; font-weight: 800; }
+        .stat span { font-size: 12px; color: var(--mute); }
+        .stat.alert b { color: var(--red); }
+
+        .team { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+        .team h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); }
+        .team-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .team-chip { border: 1.5px solid var(--line); background: var(--bg); border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+        .team-chip b { color: var(--navy); margin-left: 4px; }
+        .team-chip[aria-pressed=true] { border-color: var(--blue); background: var(--blue-soft); color: var(--navy); }
+        .team-chip.warn { border-color: #f1c0c2; background: var(--red-soft); color: var(--red); }
+
+        .tab-container { display: flex; gap: 4px; background: #e6e9ef; padding: 4px; border-radius: 12px; margin-bottom: 10px; }
+        .tab-btn { flex: 1; padding: 10px; border: 0; border-radius: 9px; background: transparent; font-weight: 700; color: var(--mute); }
+        .tab-btn.active { background: var(--card); color: var(--navy); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+        .tab-btn .n { display: inline-block; min-width: 22px; padding: 1px 6px; margin-left: 6px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); font-size: 12px; }
+
+        .filter-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+        .filter-bar input, .area-select { flex: 1; min-width: 0; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; font: 500 15px var(--font); background: var(--card); color: var(--ink); }
+        .area-select { appearance: none; max-width: 44%; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; background-size: 18px; padding-right: 30px; }
+
+        .card { background: var(--card); border-radius: 14px; border: 1px solid var(--line); padding: 14px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(11,42,91,0.05); }
+        .card.status-Completed { border-left: 4px solid var(--ok); }
+        .card.status-Incomplete { border-left: 4px solid var(--red); }
+        .card.old { border-left: 4px solid var(--red); }
+        .card-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; }
+        .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--bg); color: var(--ink-2); white-space: nowrap; }
+        .pill.no { background: var(--blue-soft); color: var(--navy); font-weight: 700; }
+        .pill.age-1 { background: var(--amber-soft); color: var(--amber); }
+        .pill.age-2 { background: var(--red-soft); color: var(--red); }
+        .pill.done { background: var(--ok-soft); color: var(--ok); }
+        .pill.inc { background: var(--red-soft); color: var(--red); }
+        .pill.tech { background: #eef0ff; color: #3b3fb6; }
+        .pill.none { background: var(--red-soft); color: var(--red); }
+        .pill.shop { background: #fdf0e6; color: #a2470d; }
+        .who { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+        .who h3 { margin: 0; font-size: 18px; }
+        .who .dealer { font-size: 13px; color: var(--mute); margin-top: 2px; }
+        .phone { font-weight: 700; color: var(--blue); text-decoration: none; white-space: nowrap; font-size: 15px; }
+        .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; margin: 12px 0 0; padding: 10px 12px; background: var(--bg); border-radius: 10px; font-size: 13px; }
+        .meta div span { display: block; color: var(--mute); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
+        .meta .full { grid-column: 1 / -1; }
+        .prob-box { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #fff8db; border-left: 4px solid #f2c200; font-size: 15px; font-weight: 600; }
+        .prob-box small { display: block; color: var(--amber); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 2px; }
+        .suggest { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: #eef0ff; color: #3b3fb6; font-size: 13px; }
+        .suggest b { font-weight: 700; }
+        .quick { display: flex; gap: 8px; margin-top: 12px; }
+        .quick a { flex: 1; text-align: center; padding: 10px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 14px; border: 1.5px solid var(--line); color: var(--ink-2); background: var(--card); }
+        .quick a.call { border-color: #c9dafc; color: var(--blue); background: var(--blue-soft); }
+        .quick a.wa { border-color: #bff0d3; color: #128c4a; background: #e9fbf1; }
+        .remark-box { width: 100%; margin-top: 12px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 10px; font: 400 15px var(--font); resize: vertical; min-height: 64px; }
+        .remark-box:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(31,111,235,0.15); }
+        .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .chips button { border: 1px solid var(--line); background: var(--bg); color: var(--ink-2); border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; }
         .btn-row { display: flex; gap: 8px; margin-top: 10px; }
-        .c-btn { flex: 1; padding: 12px; border: none; border-radius: 6px; color: white; cursor: pointer; font-weight: bold; font-size: 14px; }
-        .wa-btn { background: #25D366; color: white; text-decoration: none; display: block; text-align: center; padding: 10px; border-radius: 8px; margin-top: 10px; font-weight: bold; font-size: 13px; }
-        .empty-msg { text-align: center; color: #888; font-style: italic; padding: 20px; background: #fff; border-radius: 8px; border: 1px dashed #ccc; margin-top: 20px;}
+        .c-btn { flex: 1; padding: 13px; border: 0; border-radius: 10px; color: #fff; font-weight: 700; font-size: 15px; }
+        .c-btn.ok { background: var(--ok); }
+        .c-btn.no { background: var(--red); }
+        .c-btn:disabled { opacity: 0.6; cursor: progress; }
+        .remarks-done { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: var(--bg); font-size: 14px; }
+        .remarks-done small { display: block; color: var(--mute); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; }
+        .empty-msg { text-align: center; color: var(--mute); padding: 28px 16px; background: var(--card); border-radius: 14px; border: 1.5px dashed var(--line); }
+        .toast { position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; font-weight: 600; font-size: 14px; z-index: 50; box-shadow: 0 8px 24px rgba(0,0,0,0.25); max-width: calc(100% - 32px); }
+        .loading { text-align: center; color: var(--mute); padding: 24px; }
+        .team-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+        .team-head h3 { margin: 0; }
+        .mini-btn { border: 1.5px solid var(--line); background: var(--card); border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; color: var(--navy); }
+        .mini-btn:disabled { opacity: 0.6; }
+        .load-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 10px; }
+        .load { border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 12px; color: var(--mute); }
+        .load b { display: block; font-size: 14px; color: var(--ink); }
+        .load.away { background: var(--bg); opacity: 0.75; }
+        .load label { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-weight: 600; color: var(--ink-2); }
+        .assign { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #eef0ff; }
+        .assign small { display: block; color: #3b3fb6; font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+        .assign-row { display: flex; flex-wrap: wrap; gap: 6px; }
+        .assign-row button { border: 1.5px solid #c9cdf5; background: #fff; color: #3b3fb6; border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 700; }
+        .assign-row button.best { background: #3b3fb6; border-color: #3b3fb6; color: #fff; }
+        .assign-row button:disabled { opacity: 0.6; }
+        .reassign { margin-top: 8px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--mute); }
+        .reassign select { padding: 6px 8px; border: 1.5px solid var(--line); border-radius: 8px; font: 600 13px var(--font); background: var(--card); }
+        .history { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: var(--amber-soft); color: var(--amber); font-size: 13px; }
+        .history b { color: var(--ink); }
+        .area-head { display: flex; justify-content: space-between; align-items: center; margin: 16px 2px 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); }
+        .area-head a { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--blue); text-decoration: none; font-weight: 700; }
+        .route-btn { display: block; width: 100%; margin-bottom: 12px; padding: 12px; border-radius: 12px; border: 1.5px solid #c9dafc; background: var(--blue-soft); color: var(--blue); font-weight: 800; font-size: 15px; text-align: center; text-decoration: none; }
+        .quick a.omw { border-color: #bff0d3; color: #128c4a; background: #e9fbf1; }
+        @media (max-width: 380px) { .meta { grid-template-columns: 1fr; } .stats .stat b { font-size: 19px; } }
     </style>
 </head>
 <body>
-    <div class="header">
-        <h2 style="margin:0;">RAMA ELECTRONICS</h2>
-        <div style="font-size:11px; opacity:0.8; text-transform: uppercase;">Field Technician App</div>
-        <button id="logoutBtn" class="logout-btn" style="display:none;" onclick="logout()">LOGOUT</button>
-    </div>
+    <header class="header">
+        <div><h1>RAMA ELECTRONICS</h1><small>Field Technician App</small></div>
+        <button id="logoutBtn" class="logout-btn" hidden onclick="logout()">Log out</button>
+    </header>
 
     <div id="login-screen">
-        <h2 style="color: #004085; margin: 0 0 5px 0;">TECH LOGIN</h2>
-        <p style="color: #666; font-size: 13px; margin-bottom: 20px;">Enter your ID and Password</p>
-        
-        <input type="text" id="userid" class="login-input" placeholder="User ID (e.g., santosh)">
-        <input type="password" id="password" class="login-input" placeholder="Password">
-        
-        <button class="login-btn" onclick="checkLogin()">LOGIN</button>
-        <p id="login-error" style="color: red; display: none; margin-top: 10px; font-size: 13px;">Incorrect ID or Password!</p>
+        <h2>Tech login</h2>
+        <p>Enter your ID and password</p>
+        <form onsubmit="checkLogin(); return false;">
+            <input type="text" id="userid" class="login-input" placeholder="User ID (e.g. santosh)" autocapitalize="none" autocomplete="username">
+            <input type="password" id="password" class="login-input" placeholder="Password" autocomplete="current-password">
+            <button class="login-btn" type="submit">Log in</button>
+        </form>
+        <p id="login-error" hidden>Incorrect ID or password.</p>
     </div>
 
-    <div id="dashboard" style="max-width: 550px; margin: auto; display: none;">
-        <div class="welcome-bar">
-            <span id="techNameBar">👤 LOADING...</span>
-            <span class="job-count" id="jobCountBadge">0</span>
+    <div id="dashboard" hidden>
+        <div class="hello">
+            <div><h2 id="techNameBar">Loading…</h2><p id="lastSync">Loading jobs…</p></div>
+            <button class="refresh" onclick="load(true)">Refresh</button>
         </div>
 
+        <div class="stats">
+            <div class="stat"><b id="statOpen">0</b><span>Pending</span></div>
+            <div class="stat alert"><b id="statOld">0</b><span>Over 2 days old</span></div>
+            <div class="stat"><b id="statToday">0</b><span>Completed</span></div>
+        </div>
+
+        <div class="team" id="teamBox" hidden>
+            <div class="team-head"><h3>Pending by technician</h3><button class="mini-btn" id="autoBtn" onclick="runAutoAssign()" hidden>Auto-assign now</button></div>
+            <div class="team-row" id="teamRow"></div>
+            <div class="load-grid" id="loadGrid"></div>
+        </div>
+        <a class="route-btn" id="routeBtn" target="_blank" rel="noopener" hidden>Plan today's route in Google Maps</a>
+
         <div class="tab-container">
-            <button id="tab-open" class="tab-btn active" onclick="switchTab('open')">Pending</button>
-            <button id="tab-done" class="tab-btn" onclick="switchTab('done')">Completed</button>
+            <button id="tab-open" class="tab-btn active" onclick="switchTab('open')">Pending<span class="n" id="jobCountBadge">0</span></button>
+            <button id="tab-done" class="tab-btn" onclick="switchTab('done')">Completed<span class="n" id="doneCountBadge">0</span></button>
         </div>
 
         <div class="filter-bar">
-            <span>📍 Filter Area:</span>
-            <select id="areaFilter" class="area-select" onchange="renderCards()">
-                <option value="ALL">Show All Areas</option>
+            <input type="search" id="searchBox" placeholder="Search name, phone, RMA no." oninput="renderCards()" aria-label="Search jobs">
+            <select id="areaFilter" class="area-select" onchange="renderCards()" aria-label="Filter by area">
+                <option value="ALL">All areas</option>
             </select>
         </div>
 
-        <div id="list-open"></div>
-        <div id="list-done" style="display:none;"></div>
+        <div id="list-open"><div class="loading">Loading jobs…</div></div>
+        <div id="list-done" hidden></div>
     </div>
+
+    <div class="toast" id="toast" role="status" hidden></div>
 
     <script>
         const scriptURL = 'https://script.google.com/macros/s/AKfycby-dCz98IG73h7gWufYxeXJQUUo9XG-wdcPgNzGqoOYfE-x-6Wa68feDkKzluQbXBQi/exec';
@@ -87,12 +195,37 @@
             "santosh": { pass: "1234", excelName: "SANTOSH" },
             "rakesh": { pass: "1234", excelName: "RAKESH" },
             "ajay": { pass: "1234", excelName: "AJAY" },
-            "admin": { pass: "admin123", excelName: "ALL" } 
+            "admin": { pass: "admin123", excelName: "ALL" }
         };
+        // Assign buttons: paste the Web app URL from auto-assign.gs here. Leave empty to only show suggestions.
+        const ASSIGN_URL = '';
+        const ASSIGN_KEY = 'rama-7Kq2-assign';
+        const SHOP_NAME = 'Rama Electronics';
+        const QUICK_REMARKS = ['Repaired on site', 'Part required', 'Customer not available', 'Taken to workshop', 'Installed', 'Under warranty', 'Customer refused'];
 
         let currentTech = "";
-        let globalData = []; 
+        let allData = [];     // every complaint (used for suggestions)
+        let globalData = [];  // complaints this login can see
+        let techFilter = 'ALL';
+        let currentTab = 'open';
         let autoRefreshInterval;
+        let awayToday = [];
+        const TECHS = Object.values(accounts).map((a) => a.excelName).filter((t) => t !== 'ALL');
+        const nice = (t) => t ? t.charAt(0) + t.slice(1).toLowerCase() : '';
+        const isToday = (d) => new Date(d).toDateString() === new Date().toDateString();
+        async function api(params) {
+            const q = new URLSearchParams({ key: ASSIGN_KEY, ...params, t: Date.now() });
+            const r = await fetch(`${ASSIGN_URL}?${q}`, { cache: 'no-store' });
+            const j = await r.json();
+            if (!j.ok) throw new Error(j.error || 'Failed');
+            return j;
+        }
+
+        const $ = (id) => document.getElementById(id);
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const digits = (p) => String(p || '').replace(/\D/g, '').slice(-10);
+        const isAdmin = () => currentTech === 'ALL';
+        function toast(text, ms = 2500) { const t = $('toast'); t.textContent = text; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, ms); }
 
         window.onload = () => {
             const savedSession = localStorage.getItem("ramaTechUser");
@@ -100,186 +233,304 @@
         };
 
         function checkLogin() {
-            const user = document.getElementById('userid').value.trim().toLowerCase();
-            const pass = document.getElementById('password').value.trim();
+            const user = $('userid').value.trim().toLowerCase();
+            const pass = $('password').value.trim();
             if (accounts[user] && accounts[user].pass === pass) {
                 localStorage.setItem("ramaTechUser", user);
                 processLogin(user);
             } else {
-                document.getElementById('login-error').style.display = "block";
+                $('login-error').hidden = false;
             }
         }
 
         function processLogin(userId) {
             currentTech = accounts[userId].excelName;
-            document.getElementById('login-screen').style.display = "none";
-            document.getElementById('dashboard').style.display = "block";
-            document.getElementById('logoutBtn').style.display = "block";
-            document.getElementById('techNameBar').innerText = `👤 ${currentTech === 'ALL' ? 'ADMIN VIEW' : currentTech + "'S JOBS"}`;
-            load(); 
-            
-            autoRefreshInterval = setInterval(load, 60000); 
+            $('login-screen').hidden = true;
+            $('dashboard').hidden = false;
+            $('logoutBtn').hidden = false;
+            $('techNameBar').textContent = isAdmin() ? 'Admin view' : `${currentTech.charAt(0)}${currentTech.slice(1).toLowerCase()}'s jobs`;
+            load();
+            clearInterval(autoRefreshInterval);
+            autoRefreshInterval = setInterval(load, 60000);
         }
 
         function logout() {
             localStorage.removeItem("ramaTechUser");
             clearInterval(autoRefreshInterval);
-            document.getElementById('userid').value = "";
-            document.getElementById('password').value = "";
-            document.getElementById('login-error').style.display = "none";
-            document.getElementById('login-screen').style.display = "block";
-            document.getElementById('dashboard').style.display = "none";
-            document.getElementById('logoutBtn').style.display = "none";
+            $('userid').value = ""; $('password').value = "";
+            $('login-error').hidden = true;
+            $('login-screen').hidden = false;
+            $('dashboard').hidden = true;
+            $('logoutBtn').hidden = true;
         }
 
         function switchTab(tab) {
-            if(tab === 'open') {
-                document.getElementById('tab-open').classList.add('active');
-                document.getElementById('tab-done').classList.remove('active');
-                document.getElementById('list-open').style.display = "block";
-                document.getElementById('list-done').style.display = "none";
-            } else {
-                document.getElementById('tab-done').classList.add('active');
-                document.getElementById('tab-open').classList.remove('active');
-                document.getElementById('list-done').style.display = "block";
-                document.getElementById('list-open').style.display = "none";
+            currentTab = tab;
+            $('tab-open').classList.toggle('active', tab === 'open');
+            $('tab-done').classList.toggle('active', tab === 'done');
+            $('list-open').hidden = tab !== 'open';
+            $('list-done').hidden = tab !== 'done';
+        }
+
+        async function load(manual) {
+            try {
+                // Cache-buster so jobs never disappear because of a stale copy
+                const noCacheUrl = scriptURL + "?action=read&t=" + new Date().getTime();
+                const resp = await fetch(noCacheUrl, { cache: "no-store" });
+                allData = await resp.json();
+                globalData = allData.filter((item) => {
+                    const techAssigned = (item.tech || "").toUpperCase();
+                    return (isAdmin() || techAssigned.includes(currentTech));
+                });
+                if (isAdmin() && ASSIGN_URL) { try { awayToday = (await api({ action: 'status' })).away || []; } catch (e) { /* keep last */ } }
+                $('lastSync').textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. Refreshes every minute.`;
+                updateAreaDropdown();
+                renderTeam();
+                renderCards();
+                if (manual) toast('Jobs updated');
+            } catch (e) {
+                console.error("Error loading data", e);
+                $('lastSync').textContent = 'Could not load jobs. Check your internet, then tap Refresh.';
             }
         }
 
-        async function load() {
-            try {
-                // FIXED: Cache-buster to stop jobs from randomly disappearing
-                const noCacheUrl = scriptURL + "?action=read&t=" + new Date().getTime();
-                const resp = await fetch(noCacheUrl, { cache: "no-store" });
-                const rawData = await resp.json();
-                
-                globalData = rawData.filter(item => {
-                    const techAssigned = (item.tech || "").toUpperCase();
-                    return (currentTech === "ALL" || techAssigned.includes(currentTech));
-                });
-
-                document.getElementById('jobCountBadge').innerText = globalData.length;
-                updateAreaDropdown();
-                renderCards();
-
-            } catch (e) { console.error("Error loading data", e); }
+        // ---------- Suggested technician (same customer first, then whoever usually covers the area) ----------
+        function suggestTech(item) {
+            const withTech = allData.filter((x) => x !== item && (x.tech || '').trim());
+            const ph = digits(item.phone);
+            const sameCustomer = withTech.filter((x) => ph && digits(x.phone) === ph).sort((a, b) => new Date(b.date) - new Date(a.date));
+            if (sameCustomer.length) return { tech: sameCustomer[0].tech.trim().toUpperCase(), why: `visited this customer before (${new Date(sameCustomer[0].date).toLocaleDateString()})` };
+            const area = (item.area || '').trim().toUpperCase();
+            if (!area) return null;
+            const counts = {};
+            withTech.filter((x) => (x.area || '').trim().toUpperCase() === area).forEach((x) => {
+                const t = x.tech.trim().toUpperCase(); const age = (Date.now() - new Date(x.date)) / 86400000;
+                counts[t] = (counts[t] || 0) + (age < 30 ? 2 : 1); // recent jobs count double
+            });
+            const best = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+            if (!best) return null;
+            const n = withTech.filter((x) => (x.area || '').trim().toUpperCase() === area && x.tech.trim().toUpperCase() === best[0]).length;
+            return { tech: best[0], why: `usually covers ${item.area.trim()} (${n} job${n === 1 ? '' : 's'})` };
         }
 
         function updateAreaDropdown() {
-            const areaSelect = document.getElementById('areaFilter');
-            const currentSelection = areaSelect.value; 
-            
+            const areaSelect = $('areaFilter');
+            const currentSelection = areaSelect.value;
             const uniqueAreas = new Set();
-            globalData.forEach(item => {
-                if(item.area) uniqueAreas.add(item.area.trim().toUpperCase());
-            });
+            globalData.forEach((item) => { if (item.area) uniqueAreas.add(item.area.trim().toUpperCase()); });
+            areaSelect.innerHTML = `<option value="ALL">All areas</option>` + Array.from(uniqueAreas).sort().map((a) => `<option value="${esc(a)}">${esc(a)}</option>`).join('');
+            if (uniqueAreas.has(currentSelection)) areaSelect.value = currentSelection;
+        }
 
-            let optionsHtml = `<option value="ALL">Show All Areas</option>`;
-            Array.from(uniqueAreas).sort().forEach(area => {
-                optionsHtml += `<option value="${area}">${area}</option>`;
-            });
+        function renderTeam() {
+            if (!isAdmin()) { $('teamBox').hidden = true; return; }
+            const open = globalData.filter((x) => x.status === 'Open');
+            const counts = {};
+            Object.values(accounts).forEach((a) => { if (a.excelName !== 'ALL') counts[a.excelName] = 0; });
+            let unassigned = 0;
+            open.forEach((x) => { const t = (x.tech || '').trim().toUpperCase(); if (!t) unassigned++; else counts[t] = (counts[t] || 0) + 1; });
+            const chip = (key, label, n, cls = '') => `<button class="team-chip ${cls}" aria-pressed="${techFilter === key}" onclick="setTechFilter('${esc(key)}')">${esc(label)}<b>${n}</b></button>`;
+            $('teamRow').innerHTML = chip('ALL', 'Everyone', open.length) + Object.entries(counts).map(([t, n]) => chip(t, t.charAt(0) + t.slice(1).toLowerCase(), n)).join('') + (unassigned ? chip('NONE', 'Not assigned', unassigned, 'warn') : '');
+            $('loadGrid').innerHTML = TECHS.map((t) => {
+                const mine = globalData.filter((x) => (x.tech || '').trim().toUpperCase() === t);
+                const openN = mine.filter((x) => x.status === 'Open').length;
+                const old = mine.filter((x) => x.status === 'Open' && ageInfo(x.date).days >= 2).length;
+                const doneN = mine.filter((x) => x.status === 'Completed').length;
+                const away = awayToday.includes(t);
+                return `<div class="load ${away ? 'away' : ''}"><b>${esc(nice(t))}${away ? ' · away' : ''}</b>${openN} open${old ? `, <span style="color:var(--red)">${old} over 2 days</span>` : ''}<br>${doneN} completed
+                    ${ASSIGN_URL ? `<label><input type="checkbox" ${away ? 'checked' : ''} onchange="setAway('${esc(t)}', this.checked)"> Away today</label>` : ''}</div>`;
+            }).join('');
+            $('autoBtn').hidden = !ASSIGN_URL;
+            $('teamBox').hidden = false;
+        }
+        async function runAutoAssign() {
+            const b = $('autoBtn'); b.disabled = true; b.textContent = 'Assigning…';
+            try { const r = await api({ action: 'autoassign' }); toast(r.assigned ? `Assigned ${r.assigned} job${r.assigned === 1 ? '' : 's'}` : 'Nothing to assign'); await load(); }
+            catch (e) { toast("Couldn't auto-assign: " + e.message, 4000); }
+            b.disabled = false; b.textContent = 'Auto-assign now';
+        }
+        async function setAway(t, on) {
+            try { const r = await api({ action: 'away', tech: t, away: on ? '1' : '0' }); awayToday = r.away; toast(on ? `${nice(t)} is away today. Their new jobs go to others.` : `${nice(t)} is back`); await load(); }
+            catch (e) { toast("Couldn't save: " + e.message, 4000); }
+        }
+        async function assignTo(btn, complaintNo, tech) {
+            btn.disabled = true;
+            try {
+                await api({ action: 'assign', complaintNo, tech });
+                const it = allData.find((x) => String(x.complaintNo) === String(complaintNo)); if (it) it.tech = tech;
+                toast(tech ? `${complaintNo} assigned to ${nice(tech)}` : `${complaintNo} unassigned`);
+                renderTeam(); renderCards();
+            } catch (e) { toast("Couldn't assign: " + e.message, 4000); btn.disabled = false; }
+        }
+        function pastVisits(item) {
+            const ph = digits(item.phone); if (!ph) return [];
+            return allData.filter((x) => x !== item && digits(x.phone) === ph && x.status !== 'Open').sort((a, b) => new Date(b.date) - new Date(a.date));
+        }
+        function setTechFilter(t) { techFilter = techFilter === t ? 'ALL' : t; renderTeam(); renderCards(); }
 
-            areaSelect.innerHTML = optionsHtml;
-            
-            if (Array.from(uniqueAreas).includes(currentSelection)) {
-                areaSelect.value = currentSelection;
-            }
+        function ageInfo(date) {
+            const h = (Date.now() - new Date(date)) / 3600000;
+            if (!Number.isFinite(h)) return { label: '', cls: '', days: 0 };
+            const days = Math.floor(h / 24);
+            return { label: h < 1 ? 'Just now' : h < 24 ? `${Math.floor(h)}h ago` : `${days} day${days === 1 ? '' : 's'} old`, cls: h >= 48 ? 'age-2' : h >= 24 ? 'age-1' : '', days };
         }
 
         function renderCards() {
-            const listOpen = document.getElementById('list-open');
-            const listDone = document.getElementById('list-done');
-            const selectedArea = document.getElementById('areaFilter').value;
+            // Keep anything a technician is typing when the list refreshes.
+            const typed = {}; let focusId = document.activeElement?.id || '';
+            document.querySelectorAll('.remark-box').forEach((b) => { if (b.value) typed[b.id] = b.value; });
+            const selectedArea = $('areaFilter').value;
+            const q = $('searchBox').value.trim().toLowerCase();
+            const qd = q.replace(/\D/g, '');
+            let open = [], done = [];
+            let oldCount = 0;
 
-            listOpen.innerHTML = "";
-            listDone.innerHTML = "";
-            let openCount = 0;
-            let doneCount = 0;
-
-            globalData.forEach(item => {
+            globalData.forEach((item) => {
+                if (item.status === 'Open' && ageInfo(item.date).days >= 2) oldCount++;
                 const itemArea = (item.area || "").trim().toUpperCase();
-                
                 if (selectedArea !== "ALL" && itemArea !== selectedArea) return;
-
-                const isPending = item.status === "Open";
-                const itemDate = new Date(item.date);
-                const timeStr = itemDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                const dateStr = itemDate.toLocaleDateString();
-                
-                const msg = `*NEW COMPLAINT: ${item.complaintNo || 'N/A'}*\n` +
-                            `📅 *Time:* ${dateStr} | ${timeStr}\n` +
-                            `👤 *Name:* ${item.name}\n` +
-                            `📞 *Phone:* ${item.phone}\n` +
-                            `🏪 *Dealer:* ${item.dealer || 'Direct Customer'}\n` +
-                            `📍 *Area:* ${item.area || 'N/A'} (${item.pincode})\n` +
-                            `🏠 *Address:* ${item.address}\n` +
-                            `🔧 *Device:* ${item.brand || 'N/A'} - ${item.modelNumber || 'N/A'}\n` +
-                            `⚠️ *Issue:* ${item.problem}\n\n` +
-                            `🔗 *Dashboard:* ${DASHBOARD_LINK}`;
-                
-                const statusIcon = item.status === "Completed" ? "✅ COMPLETED" : "❌ INCOMPLETE";
-                const statusColor = item.status === "Completed" ? "green" : "#dc3545";
-
-                const cardHtml = `
-                <div class="card status-${item.status}">
-                    <div style="margin-bottom: 8px;">
-                        <span class="cno-badge">🆔 ${item.complaintNo || 'NO ID'}</span>
-                        <span class="time-badge">🕒 ${dateStr} | ${timeStr}</span>
-                        ${!isPending ? `<b style="float:right; color:${statusColor}; font-size:12px; margin-top:4px;">${statusIcon}</b>` : ''}
-                    </div>
-                    ${currentTech === 'ALL' ? `<div style="background:#e3f2fd; color:#007bff; display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:bold;">Assigned to: ${item.tech}</div>` : ''}
-                    <span class="shop-tag">🏪 Dealer Shop: ${item.dealer || 'Direct Customer'}</span>
-                    <h3 style="margin:5px 0; font-size: 18px;">${item.name}</h3>
-                    <b style="color:#007bff; font-size:1.1em;">📞 ${item.phone}</b>
-                    
-                    <div class="info-grid">
-                        <div><b>Brand:</b> ${item.brand || 'N/A'}</div>
-                        <div><b>Model:</b> ${item.modelNumber || 'N/A'}</div>
-                        <div><b>Area:</b> ${item.area || 'N/A'} - ${item.pincode}</div>
-                    </div>
-                    <p style="font-size:14px; margin: 10px 0;"><b>Address:</b> ${item.address}</p>
-                    
-                    <div class="prob-box"><small style="color:#888;">CUSTOMER ISSUE:</small><br><strong>${item.problem}</strong></div>
-                    ${isPending ? `
-                        <textarea id="rem-${item.complaintNo}" class="remark-box" rows="2" placeholder="Tech Notes: What was done? Or why is it incomplete?"></textarea>
-                        <div class="btn-row">
-                            <button class="c-btn" style="background:#28a745" onclick="update(event, '${item.complaintNo}', 'Completed')">Complete</button>
-                            <button class="c-btn" style="background:#dc3545" onclick="update(event, '${item.complaintNo}', 'Incomplete')">Incomplete</button>
-                        </div>
-                        <a href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" class="wa-btn">📲 WhatsApp Dispatch</a>
-                    ` : `<div style="margin-top:15px; font-size:14px; background:#e9ecef; padding:10px; border-radius:6px; border-left: 4px solid ${statusColor};"><small style="color:#666;">TECHNICIAN REMARKS:</small><br><b>${item.remarks || 'No remarks provided.'}</b></div>`}
-                </div>`;
-
-                if (isPending) {
-                    listOpen.innerHTML += cardHtml;
-                    openCount++;
-                } else {
-                    listDone.innerHTML += cardHtml;
-                    doneCount++;
-                }
+                const t = (item.tech || '').trim().toUpperCase();
+                if (isAdmin() && techFilter === 'NONE' && t) return;
+                if (isAdmin() && techFilter !== 'ALL' && techFilter !== 'NONE' && !t.includes(techFilter)) return;
+                if (q && !(`${item.name} ${item.complaintNo} ${item.address} ${item.dealer} ${item.problem}`.toLowerCase().includes(q) || (qd.length >= 3 && digits(item.phone).includes(qd)))) return;
+                (item.status === 'Open' ? open : done).push(item);
             });
 
-            if (openCount === 0) listOpen.innerHTML = '<div class="empty-msg">No pending jobs for this area! ☕</div>';
-            if (doneCount === 0) listDone.innerHTML = '<div class="empty-msg">No completed jobs to show.</div>';
+            open.sort((a, b) => new Date(a.date) - new Date(b.date)); // oldest first: they've waited longest
+            done.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            $('statOpen').textContent = globalData.filter((x) => x.status === 'Open').length;
+            $('statOld').textContent = oldCount;
+            $('statToday').textContent = globalData.filter((x) => x.status === 'Completed').length;
+            $('jobCountBadge').textContent = open.length;
+            $('doneCountBadge').textContent = done.length;
+
+            // Technicians: group by area, nearest pincodes together, so the day's route is easy to follow.
+            let openHtml;
+            if (!isAdmin() && open.length) {
+                const groups = {};
+                open.forEach((x) => { const a = (x.area || 'Other').trim().toUpperCase(); (groups[a] ||= []).push(x); });
+                const order = Object.keys(groups).sort((a, b) => groups[b].length - groups[a].length || String(groups[a][0].pincode).localeCompare(String(groups[b][0].pincode)));
+                openHtml = order.map((a) => `<div class="area-head"><span>${esc(a)} · ${groups[a].length}</span><a href="${routeUrl(groups[a])}" target="_blank" rel="noopener">Route ↗</a></div>` + groups[a].map(cardHtml).join('')).join('');
+                const all = order.flatMap((a) => groups[a]);
+                $('routeBtn').href = routeUrl(all);
+                $('routeBtn').hidden = all.length < 2;
+            } else { openHtml = open.map(cardHtml).join(''); $('routeBtn').hidden = true; }
+            $('list-open').innerHTML = openHtml || `<div class="empty-msg">${q || selectedArea !== 'ALL' || techFilter !== 'ALL' ? 'No pending jobs match.' : 'No pending jobs. Nice work.'}</div>`;
+            requestAnimationFrame(() => {
+                Object.entries(typed).forEach(([id, v]) => { const b = $(id); if (b) b.value = v; });
+                if (focusId.startsWith('rem-') && $(focusId)) $(focusId).focus();
+            });
+            $('list-done').innerHTML = done.slice(0, 100).map(cardHtml).join('') || '<div class="empty-msg">No completed jobs to show.</div>';
         }
 
-        // FIXED: Replaced row logic with complaintNo logic to prevent overwriting
-        async function update(event, complaintNo, status) {
-            const remark = document.getElementById('rem-' + complaintNo).value.trim();
-            if(!remark) { alert("Please type your remarks before submitting!"); return; }
-            if(!confirm(`Mark this job as ${status}?`)) return;
-            const btn = event.target;
-            const originalText = btn.innerText;
-            btn.innerText = "Saving...";
-            btn.disabled = true;
+        function addrOf(x) { return [x.address, x.area, 'Surat', x.pincode].filter(Boolean).join(', '); }
+        // Google Maps directions from where you are now through up to 9 stops.
+        function routeUrl(list) {
+            const stops = list.slice(0, 10).map(addrOf);
+            const dest = stops.pop();
+            return `https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=${encodeURIComponent(dest)}${stops.length ? '&waypoints=' + encodeURIComponent(stops.join('|')) : ''}`;
+        }
+        function cardHtml(item) {
+            const isPending = item.status === "Open";
+            const itemDate = new Date(item.date);
+            const timeStr = itemDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            const dateStr = itemDate.toLocaleDateString();
+            const age = ageInfo(item.date);
+            const cno = String(item.complaintNo || '');
+            const safeId = cno.replace(/[^A-Za-z0-9-]/g, '');
+            const tech = (item.tech || '').trim();
+            const isShop = /shop/i.test(item.userType || '');
+            const mapsQ = encodeURIComponent([item.address, item.area, 'Surat', item.pincode].filter(Boolean).join(', '));
+            const phoneDigits = digits(item.phone);
 
+            const msg = `*NEW COMPLAINT: ${cno || 'N/A'}*\n` +
+                        `📅 *Time:* ${dateStr} | ${timeStr}\n` +
+                        `👤 *Name:* ${item.name}\n` +
+                        `📞 *Phone:* ${item.phone}\n` +
+                        `🏪 *Dealer:* ${item.dealer || 'Direct Customer'}\n` +
+                        `📍 *Area:* ${item.area || 'N/A'} (${item.pincode})\n` +
+                        `🏠 *Address:* ${item.address}\n` +
+                        `🔧 *Device:* ${item.brand || 'N/A'} - ${item.modelNumber || 'N/A'}\n` +
+                        `⚠️ *Issue:* ${item.problem}\n\n` +
+                        `🗺️ *Map:* https://maps.google.com/?q=${mapsQ}\n` +
+                        `🔗 *Dashboard:* ${DASHBOARD_LINK}`;
+
+            const sug = isAdmin() && isPending && !tech ? suggestTech(item) : null;
+            const visits = pastVisits(item);
+            const wa91 = phoneDigits.length === 10 ? '91' + phoneDigits : phoneDigits;
+            const myName = isAdmin() ? 'the technician' : nice(currentTech);
+            const omw = `Hello ${item.name || ''}, this is ${myName} from ${SHOP_NAME}. I'm on my way for your ${item.brand || ''} complaint (${cno}). See you soon.`.replace(/\s+/g, ' ');
+            let assignHtml = '';
+            if (isAdmin() && isPending && !tech) {
+                const order = sug ? [sug.tech, ...TECHS.filter((t) => t !== sug.tech)] : TECHS;
+                assignHtml = ASSIGN_URL
+                    ? `<div class="assign"><small>${sug ? `Suggested: ${esc(nice(sug.tech))}, ${esc(sug.why)}` : 'No history for this area yet'}</small><div class="assign-row">${order.map((t, i) => `<button class="${sug && i === 0 ? 'best' : ''}" onclick="assignTo(this, '${esc(cno)}', '${esc(t)}')">${sug && i === 0 ? '★ ' : ''}${esc(nice(t))}${awayToday.includes(t) ? ' (away)' : ''}</button>`).join('')}</div></div>`
+                    : (sug ? `<div class="suggest">Suggested: <b>${esc(sug.tech)}</b>, ${esc(sug.why)}.</div>` : '');
+            } else if (isAdmin() && isPending && tech && ASSIGN_URL) {
+                assignHtml = `<div class="reassign">Change technician <select onchange="assignTo(this, '${esc(cno)}', this.value)">${TECHS.map((t) => `<option value="${esc(t)}" ${t === tech.toUpperCase() ? 'selected' : ''}>${esc(nice(t))}</option>`).join('')}<option value="">Nobody</option></select></div>`;
+            }
+
+            return `
+            <article class="card status-${esc(item.status)} ${isPending && age.days >= 2 ? 'old' : ''}">
+                <div class="card-top">
+                    <span class="pill no">${esc(cno || 'No ID')}</span>
+                    <span class="pill ${isPending ? age.cls : ''}" title="${esc(dateStr)} ${esc(timeStr)}">${isPending ? esc(age.label) : esc(dateStr)}</span>
+                    ${isShop ? '<span class="pill shop">Shop</span>' : ''}
+                    ${!isPending ? `<span class="pill ${item.status === 'Completed' ? 'done' : 'inc'}">${item.status === 'Completed' ? 'Completed' : 'Incomplete'}</span>` : ''}
+                    ${isAdmin() ? (tech ? `<span class="pill tech">${esc(tech)}</span>` : '<span class="pill none">Not assigned</span>') : ''}
+                </div>
+                <div class="who">
+                    <div><h3>${esc(item.name)}</h3><div class="dealer">Dealer: ${esc(item.dealer || 'Direct customer')}</div></div>
+                    <a class="phone" href="tel:${esc(phoneDigits)}">${esc(item.phone)}</a>
+                </div>
+                <div class="meta">
+                    <div><span>Brand</span>${esc(item.brand || 'N/A')}</div>
+                    <div><span>Model</span>${esc(item.modelNumber || 'N/A')}</div>
+                    <div class="full"><span>Address</span>${esc(item.address)}, ${esc(item.area || '')} ${esc(item.pincode || '')}</div>
+                </div>
+                <div class="prob-box"><small>CUSTOMER ISSUE</small>${esc(item.problem)}</div>
+                ${visits.length ? `<div class="history"><b>Complained ${visits.length} time${visits.length === 1 ? '' : 's'} before.</b> Last: ${esc(new Date(visits[0].date).toLocaleDateString())}${visits[0].tech ? ` by ${esc(nice(String(visits[0].tech).trim().toUpperCase()))}` : ''}${visits[0].remarks ? ` · “${esc(String(visits[0].remarks).slice(0, 90))}”` : ''}</div>` : ''}
+                ${assignHtml}
+                ${isPending ? `
+                    <div class="quick">
+                        <a class="call" href="tel:${esc(phoneDigits)}">Call</a>
+                        <a href="https://maps.google.com/?q=${mapsQ}" target="_blank" rel="noopener">Map</a>
+                        ${isAdmin() ? `<a class="wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>` : `<a class="omw" href="https://wa.me/${esc(wa91)}?text=${encodeURIComponent(omw)}" target="_blank" rel="noopener">On my way</a>`}
+                    </div>
+                    <textarea id="rem-${safeId}" class="remark-box" rows="2" placeholder="Tech notes: what was done, or why is it incomplete?"></textarea>
+                    <div class="chips">${QUICK_REMARKS.map((r) => `<button type="button" onclick="addRemark('${safeId}', '${esc(r)}')">${esc(r)}</button>`).join('')}</div>
+                    <div class="btn-row">
+                        <button class="c-btn ok" onclick="update(event, '${esc(cno)}', 'Completed')">Complete</button>
+                        <button class="c-btn no" onclick="update(event, '${esc(cno)}', 'Incomplete')">Incomplete</button>
+                    </div>
+                ` : `<div class="remarks-done"><small>TECHNICIAN REMARKS${tech && isAdmin() ? ` · ${esc(tech)}` : ''}</small>${esc(item.remarks || 'No remarks provided.')}</div>`}
+            </article>`;
+        }
+
+        function addRemark(id, text) {
+            const box = $('rem-' + id); if (!box) return;
+            box.value = box.value.trim() ? `${box.value.trim()}. ${text}` : text;
+            box.focus();
+        }
+
+        // Saves by complaint number, so two jobs can never overwrite each other
+        async function update(event, complaintNo, status) {
+            const box = $('rem-' + complaintNo.replace(/[^A-Za-z0-9-]/g, ''));
+            const remark = box ? box.value.trim() : '';
+            if (!remark) { toast('Type your remarks first, or tap one of the quick notes.'); box?.focus(); return; }
+            if (!confirm(`Mark ${complaintNo} as ${status}?`)) return;
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = "Saving…";
+            btn.disabled = true;
             try {
-                await fetch(`${scriptURL}?action=updateStatus&complaintNo=${complaintNo}&status=${status}&remarks=${encodeURIComponent(remark)}`);
-                alert("Report Saved Successfully!");
-                load(); // Reloads data instantly
+                await fetch(`${scriptURL}?action=updateStatus&complaintNo=${encodeURIComponent(complaintNo)}&status=${status}&remarks=${encodeURIComponent(remark)}`);
+                toast(`Saved. ${complaintNo} marked ${status.toLowerCase()}.`);
+                load();
             } catch (err) {
-                alert("Error saving report. Please check your internet connection.");
-                btn.innerText = originalText;
+                toast("Couldn't save. Check your internet connection and try again.", 4000);
+                btn.textContent = originalText;
                 btn.disabled = false;
             }
         }

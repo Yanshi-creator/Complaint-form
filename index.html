@@ -2,238 +2,335 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Rama Electronics | Service Request</title>
+    <meta name="theme-color" content="#0b2a5b">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; padding: 15px; margin: 0; }
-        .container { max-width: 500px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        .logo { text-align: center; border-bottom: 2px solid #eee; margin-bottom: 20px; padding-bottom: 15px; }
-        label { font-weight: bold; display: block; margin-top: 15px; font-size: 14px; }
-        .sub-label { font-weight: normal; font-size: 12px; color: #666; }
-        input, select, textarea { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; }
-        button { background: #007bff; color: white; padding: 15px; border: none; width: 100%; font-size: 18px; font-weight: bold; border-radius: 6px; margin-top: 25px; cursor: pointer; transition: 0.3s;}
-        button:disabled { background: #6c757d; cursor: not-allowed; }
-        .heena-badge { background: #f8d7da; color: #dc3545; padding: 4px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; display: inline-block; margin-top: 5px; }
+        :root {
+            --navy: #0b2a5b; --navy-2: #12397a; --blue: #1f6feb; --blue-soft: #e8f0fe;
+            --red: #d7262d; --red-soft: #fdecec; --ink: #14171f; --ink-2: #3d4452; --mute: #6b7280;
+            --line: #e3e6ec; --bg: #f3f5f9; --card: #ffffff; --ok: #138a4b; --ok-soft: #e7f6ee; --warn-soft: #fff6e0; --warn: #9a6500;
+            --font: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        * { box-sizing: border-box; }
+        body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+        .top { background: linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%); color: #fff; padding: 28px 16px 64px; padding-top: max(28px, env(safe-area-inset-top)); text-align: center; }
+        .brand { font-weight: 800; font-size: 30px; letter-spacing: 0.08em; margin: 0; }
+        .brand-sub { margin: 2px 0 10px; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; opacity: 0.8; }
+        .unit { display: inline-block; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; }
+        .unit b { color: #ffb4b6; font-weight: 700; }
+        .wrap { max-width: 540px; margin: -44px auto 32px; padding: 0 12px; }
+        .card { background: var(--card); border-radius: 16px; box-shadow: 0 10px 30px rgba(11, 42, 91, 0.10); padding: 22px 18px; }
+        h2 { margin: 0 0 4px; font-size: 20px; }
+        .lead { margin: 0 0 18px; color: var(--mute); font-size: 14px; }
+        .section { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 18px; }
+        .section:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+        .section-title { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--navy); text-transform: uppercase; letter-spacing: 0.06em; margin: 0 0 4px; }
+        .num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); font-size: 12px; }
+        label { display: block; margin-top: 14px; font-weight: 600; font-size: 14px; color: var(--ink-2); }
+        .sub-label { font-weight: 400; font-size: 12px; color: var(--mute); }
+        input, select, textarea {
+            width: 100%; margin-top: 6px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px;
+            font: 400 16px/1.3 var(--font); color: var(--ink); background: #fff; transition: border-color .15s, box-shadow .15s;
+        }
+        textarea { min-height: 84px; resize: vertical; }
+        select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 20px; padding-right: 36px; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(31, 111, 235, 0.15); }
+        input:user-invalid, textarea:user-invalid, select:user-invalid { border-color: var(--red); }
+        .row { display: flex; gap: 10px; }
+        .row > * { flex: 1; min-width: 0; }
+        .seg { display: flex; gap: 6px; margin-top: 6px; background: var(--bg); padding: 4px; border-radius: 12px; }
+        .seg label { flex: 1; margin: 0; }
+        .seg input { position: absolute; opacity: 0; pointer-events: none; }
+        .seg span { display: block; text-align: center; padding: 10px; border-radius: 9px; font-weight: 600; color: var(--mute); cursor: pointer; }
+        .seg input:checked + span { background: #fff; color: var(--navy); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+        .seg input:focus-visible + span { outline: 2px solid var(--blue); }
+        button { width: 100%; margin-top: 24px; padding: 16px; border: 0; border-radius: 12px; background: var(--blue); color: #fff; font: 700 17px/1 var(--font); cursor: pointer; transition: background .15s, transform .1s; box-shadow: 0 6px 16px rgba(31, 111, 235, 0.28); }
+        button:hover { background: #185ccc; }
+        button:active { transform: translateY(1px); }
+        button:disabled { background: #8a94a6; box-shadow: none; cursor: progress; }
+        .msg { margin-top: 16px; padding: 14px 16px; border-radius: 12px; font-size: 14px; line-height: 1.5; }
+        .msg.warn { background: var(--warn-soft); color: var(--warn); }
+        .msg.err { background: var(--red-soft); color: var(--red); }
+        .done { text-align: center; padding: 8px 4px 4px; }
+        .tick { width: 64px; height: 64px; margin: 0 auto 12px; border-radius: 50%; background: var(--ok-soft); color: var(--ok); display: grid; place-items: center; }
+        .cno { display: inline-flex; align-items: center; gap: 10px; margin: 12px 0 4px; padding: 10px 16px; border-radius: 12px; background: var(--blue-soft); color: var(--navy); font: 800 22px/1 var(--font); letter-spacing: 0.04em; user-select: all; }
+        .done p { color: var(--mute); margin: 6px 0; font-size: 14px; }
+        .btn-wa { display: block; margin-top: 18px; padding: 14px; border-radius: 12px; background: #25d366; color: #fff; text-decoration: none; font-weight: 700; }
+        .btn-ghost { background: transparent; color: var(--blue); box-shadow: none; border: 1.5px solid var(--line); margin-top: 10px; }
+        .btn-ghost:hover { background: var(--blue-soft); }
+        .foot { text-align: center; color: var(--mute); font-size: 12px; margin-top: 16px; }
+        [hidden] { display: none !important; }
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
     </style>
 </head>
 <body>
-<div class="container">
-    <div class="logo">
-        <h1 style="margin:0; color:#004085;">RAMA</h1>
-        <p style="margin:0; font-size:12px; color:#666; letter-spacing:1px; text-transform: uppercase;">Electronics Service</p>
-        <div class="heena-badge">A UNIT OF HEENA ELECTRONICS PVT LTD</div>
+<header class="top">
+    <h1 class="brand">RAMA</h1>
+    <p class="brand-sub">Electronics Service</p>
+    <span class="unit">A unit of <b>Heena Electronics Pvt Ltd</b></span>
+</header>
+
+<main class="wrap">
+    <div class="card">
+        <div id="formView">
+            <h2>Book a service visit</h2>
+            <p class="lead">Fill this in and a technician will be assigned to you. Fields marked * are required.</p>
+
+            <form id="complaintForm" novalidate>
+                <div class="section">
+                    <p class="section-title"><span class="num">1</span>Customer</p>
+                    <label id="typeLabel">Complaint Type *</label>
+                    <div class="seg" role="radiogroup" aria-labelledby="typeLabel">
+                        <label><input type="radio" name="userType" value="Customer" checked><span>Customer</span></label>
+                        <label><input type="radio" name="userType" value="Shop"><span>Shop</span></label>
+                    </div>
+
+                    <label for="name">Customer Name *</label>
+                    <input type="text" id="name" name="name" autocomplete="name" required>
+
+                    <label for="phone">Phone Number *</label>
+                    <input type="tel" id="phone" name="phone" pattern="[0-9]{10}" maxlength="10" inputmode="numeric" placeholder="10-digit mobile number" autocomplete="tel-national" required>
+                </div>
+
+                <div class="section">
+                    <p class="section-title"><span class="num">2</span>Address</p>
+                    <label for="address">Full Address *</label>
+                    <textarea id="address" name="address" placeholder="House / flat no., building, street, landmark" required></textarea>
+
+                    <div class="row">
+                        <div>
+                            <label for="areaDropdown">Area *</label>
+                            <select id="areaDropdown" onchange="checkOtherArea()" required>
+                                <option value="" disabled selected>Select area</option>
+                        <option value="A K Road">A K Road</option>
+                        <option value="Adajan">Adajan</option>
+                        <option value="Adajan Patiya">Adajan Patiya</option>
+                        <option value="Althan">Althan</option>
+                        <option value="Amroli">Amroli</option>
+                        <option value="Antroli">Antroli</option>
+                        <option value="Archana">Archana</option>
+                        <option value="Athwa">Athwa</option>
+                        <option value="Athwalines">Athwalines</option>
+                        <option value="Bagumara Gam">Bagumara Gam</option>
+                        <option value="Bamroli">Bamroli</option>
+                        <option value="Bardoli">Bardoli</option>
+                        <option value="Begumpura">Begumpura</option>
+                        <option value="Bhagal">Bhagal</option>
+                        <option value="Bhatar">Bhatar</option>
+                        <option value="Bhatha/Bhatpore">Bhatha/Bhatpore</option>
+                        <option value="Bhestan">Bhestan</option>
+                        <option value="Bhimrad">Bhimrad</option>
+                        <option value="Chalthan">Chalthan</option>
+                        <option value="Chhaprabhatha">Chhaprabhatha</option>
+                        <option value="Chowk Bazar">Chowk Bazar</option>
+                        <option value="City Light">City Light</option>
+                        <option value="Dabholi">Dabholi</option>
+                        <option value="Dastan">Dastan</option>
+                        <option value="Devadh Gam">Devadh Gam</option>
+                        <option value="Dindoli">Dindoli</option>
+                        <option value="Dumbhal">Dumbhal</option>
+                        <option value="Galemandi">Galemandi</option>
+                        <option value="Gangadhara">Gangadhara</option>
+                        <option value="Godadara">Godadara</option>
+                        <option value="Ghod Dod Road">Ghod Dod Road</option>
+                        <option value="Gopipura">Gopipura</option>
+                        <option value="Gorat">Gorat</option>
+                        <option value="Haripura">Haripura</option>
+                        <option value="Hira Bagh">Hira Bagh</option>
+                        <option value="Ichhapore">Ichhapore</option>
+                        <option value="Jahangirabad">Jahangirabad</option>
+                        <option value="Jahangirpura">Jahangirpura</option>
+                        <option value="Jolwa">Jolwa</option>
+                        <option value="Kadodra">Kadodra</option>
+                        <option value="Kamrej">Kamrej</option>
+                        <option value="Kapodra">Kapodra</option>
+                        <option value="Katargam">Katargam</option>
+                        <option value="Kathor">Kathor</option>
+                        <option value="Kharwawad">Kharwawad</option>
+                        <option value="Khodiyar Nagar">Khodiyar Nagar</option>
+                        <option value="Kim">Kim</option>
+                        <option value="Kosad">Kosad</option>
+                        <option value="Krushnakunj">Krushnakunj</option>
+                        <option value="Kumbharia">Kumbharia</option>
+                        <option value="Laskana">Laskana</option>
+                        <option value="L.P. Savani">L.P. Savani</option>
+                        <option value="Laxman Nagar">Laxman Nagar</option>
+                        <option value="Laxmi Nagar">Laxmi Nagar</option>
+                        <option value="Limbayat">Limbayat</option>
+                        <option value="Magdalla">Magdalla</option>
+                        <option value="Mahidharpura">Mahidharpura</option>
+                        <option value="Majura Gate">Majura Gate</option>
+                        <option value="Man Darwaja">Man Darwaja</option>
+                        <option value="Maroli">Maroli</option>
+                        <option value="Mora Hazira">Mora Hazira</option>
+                        <option value="Mota Varachha">Mota Varachha</option>
+                        <option value="Nana Varachha">Nana Varachha</option>
+                        <option value="Nanavat">Nanavat</option>
+                        <option value="Nanpura">Nanpura</option>
+                        <option value="Navagam">Navagam</option>
+                        <option value="Nilgiri Fatak">Nilgiri Fatak</option>
+                        <option value="Olpad">Olpad</option>
+                        <option value="Pal">Pal</option>
+                        <option value="Palanpur">Palanpur</option>
+                        <option value="Palsana">Palsana</option>
+                        <option value="Pandesara">Pandesara</option>
+                        <option value="Parle Point">Parle Point</option>
+                        <option value="Parvat Gam">Parvat Gam</option>
+                        <option value="Parvat Patiya">Parvat Patiya</option>
+                        <option value="Piplod">Piplod</option>
+                        <option value="Punagam">Punagam</option>
+                        <option value="Ramnagar">Ramnagar</option>
+                        <option value="Rander">Rander</option>
+                        <option value="Ring Road">Ring Road</option>
+                        <option value="Rustampura">Rustampura</option>
+                        <option value="Sachin">Sachin</option>
+                        <option value="Sagrampura">Sagrampura</option>
+                        <option value="Saiyadpura">Saiyadpura</option>
+                        <option value="Salabatpura">Salabatpura</option>
+                        <option value="Saniya Gam">Saniya Gam</option>
+                        <option value="Saroli">Saroli</option>
+                        <option value="Shahpor">Shahpor</option>
+                        <option value="Simada">Simada</option>
+                        <option value="Sonifalia">Sonifalia</option>
+                        <option value="Tadwadi">Tadwadi</option>
+                        <option value="Tathiya">Tathiya</option>
+                        <option value="Uchchhal">Uchchhal</option>
+                        <option value="Udhna">Udhna</option>
+                        <option value="Umbhel">Umbhel</option>
+                        <option value="Unn">Unn</option>
+                        <option value="Varachha">Varachha</option>
+                        <option value="Ved Road">Ved Road</option>
+                        <option value="Velnja">Velnja</option>
+                        <option value="Vesu">Vesu</option>
+                        <option value="Wadifalia">Wadifalia</option>
+                        <option value="Yogi Chowk">Yogi Chowk</option>
+                        <option value="Other">Other (Please Specify)</option>
+                            </select>
+                            <input type="text" id="areaOther" placeholder="Type area name" hidden>
+                            <input type="hidden" name="area" id="areaField">
+                        </div>
+                        <div style="max-width: 38%;">
+                            <label for="pincode">Pincode *</label>
+                            <input type="text" id="pincode" name="pincode" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="395010" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <p class="section-title"><span class="num">3</span>Device and problem</p>
+                    <div class="row">
+                        <div><label for="brand">Brand *</label><input type="text" id="brand" name="brand" list="brands" placeholder="e.g. YV, Panasonic" required></div>
+                        <div><label for="modelNumber">Model No *</label><input type="text" id="modelNumber" name="modelNumber" placeholder="On the sticker" required></div>
+                    </div>
+                    <datalist id="brands">
+                        <option value="YV"><option value="Panasonic"><option value="Godrej"><option value="Hisense"><option value="Voltas">
+                        <option value="Mitsubishi"><option value="VU"><option value="Franke Faber"><option value="Rockwell"><option value="V-Trek"><option value="Gion"><option value="Cemax">
+                    </datalist>
+
+                    <label for="problem">Problem Details *</label>
+                    <textarea id="problem" name="problem" placeholder="What is the issue? e.g. No display, not cooling, making noise" required></textarea>
+
+                    <label for="dealerName">Dealer Shop Name * <span class="sub-label">(type NA if not applicable)</span></label>
+                    <input type="text" id="dealerName" name="dealerName" required>
+                </div>
+
+                <input type="hidden" name="complaintNo" id="cNoField">
+                <div id="formMsg" class="msg" role="alert" hidden></div>
+                <button type="submit" id="subBtn">Submit Complaint</button>
+            </form>
+        </div>
+
+        <div id="doneView" class="done" hidden aria-live="polite">
+            <div class="tick"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+            <h2>Complaint registered</h2>
+            <p>Your complaint number is</p>
+            <div class="cno" id="doneNo">RMA-0000-0000</div>
+            <p>Keep this number for any follow-up.</p>
+            <a class="btn-wa" id="waBtn" href="#" target="_blank" rel="noopener">Send to Rama on WhatsApp</a>
+            <button type="button" class="btn-ghost" id="againBtn">Register another complaint</button>
+        </div>
     </div>
-    <form id="complaintForm">
-        <label>Complaint Type *</label>
-        <select name="userType" required>
-            <option value="Customer">Customer</option>
-            <option value="Shop">Shop</option>
-        </select>
-        
-        <label>Customer Name *</label><input type="text" name="name" required>
-        
-        <label>Phone Number *</label>
-        <input type="tel" name="phone" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number" required>
-        
-        <label>Full Address *</label><textarea name="address" required></textarea>
-        
-        <div style="display:flex; gap:10px;">
-            <div style="flex:1;">
-                <label>Area *</label>
-                <select id="areaDropdown" onchange="checkOtherArea()" required>
-                    <option value="" disabled selected>Select Area</option>
-                    <option value="A K Road">A K Road</option>
-                    <option value="Adajan">Adajan</option>
-                    <option value="Adajan Patiya">Adajan Patiya</option>
-                    <option value="Althan">Althan</option>
-                    <option value="Amroli">Amroli</option>
-                    <option value="Antroli">Antroli</option>
-                    <option value="Archana">Archana</option>
-                    <option value="Athwa">Athwa</option>
-                    <option value="Athwalines">Athwalines</option>
-                    <option value="Bagumara Gam">Bagumara Gam</option>
-                    <option value="Bamroli">Bamroli</option>
-                    <option value="Bardoli">Bardoli</option>
-                    <option value="Begumpura">Begumpura</option>
-                    <option value="Bhagal">Bhagal</option>
-                    <option value="Bhatar">Bhatar</option>
-                    <option value="Bhatha/Bhatpore">Bhatha/Bhatpore</option>
-                    <option value="Bhestan">Bhestan</option>
-                    <option value="Bhimrad">Bhimrad</option>
-                    <option value="Chalthan">Chalthan</option>
-                    <option value="Chhaprabhatha">Chhaprabhatha</option>
-                    <option value="Chowk Bazar">Chowk Bazar</option>
-                    <option value="City Light">City Light</option>
-                    <option value="Dabholi">Dabholi</option>
-                    <option value="Dastan">Dastan</option>
-                    <option value="Devadh Gam">Devadh Gam</option>
-                    <option value="Dindoli">Dindoli</option>
-                    <option value="Dumbhal">Dumbhal</option>
-                    <option value="Galemandi">Galemandi</option>
-                    <option value="Gangadhara">Gangadhara</option>
-                    <option value="Godadara">Godadara</option>
-                    <option value="Ghod Dod Road">Ghod Dod Road</option>
-                    <option value="Gopipura">Gopipura</option>
-                    <option value="Gorat">Gorat</option>
-                    <option value="Haripura">Haripura</option>
-                    <option value="Hira Bagh">Hira Bagh</option>
-                    <option value="Ichhapore">Ichhapore</option>
-                    <option value="Jahangirabad">Jahangirabad</option>
-                    <option value="Jahangirpura">Jahangirpura</option>
-                    <option value="Jolwa">Jolwa</option>
-                    <option value="Kadodra">Kadodra</option>
-                    <option value="Kamrej">Kamrej</option>
-                    <option value="Kapodra">Kapodra</option>
-                    <option value="Katargam">Katargam</option>
-                    <option value="Kathor">Kathor</option>
-                    <option value="Kharwawad">Kharwawad</option>
-                    <option value="Khodiyar Nagar">Khodiyar Nagar</option>
-                    <option value="Kim">Kim</option>
-                    <option value="Kosad">Kosad</option>
-                    <option value="Krushnakunj">Krushnakunj</option>
-                    <option value="Kumbharia">Kumbharia</option>
-                    <option value="Laskana">Laskana</option>
-                    <option value="L.P. Savani">L.P. Savani</option>
-                    <option value="Laxman Nagar">Laxman Nagar</option>
-                    <option value="Laxmi Nagar">Laxmi Nagar</option>
-                    <option value="Limbayat">Limbayat</option>
-                    <option value="Magdalla">Magdalla</option>
-                    <option value="Mahidharpura">Mahidharpura</option>
-                    <option value="Majura Gate">Majura Gate</option>
-                    <option value="Man Darwaja">Man Darwaja</option>
-                    <option value="Maroli">Maroli</option>
-                    <option value="Mora Hazira">Mora Hazira</option>
-                    <option value="Mota Varachha">Mota Varachha</option>
-                    <option value="Nana Varachha">Nana Varachha</option>
-                    <option value="Nanavat">Nanavat</option>
-                    <option value="Nanpura">Nanpura</option>
-                    <option value="Navagam">Navagam</option>
-                    <option value="Nilgiri Fatak">Nilgiri Fatak</option>
-                    <option value="Olpad">Olpad</option>
-                    <option value="Pal">Pal</option>
-                    <option value="Palanpur">Palanpur</option>
-                    <option value="Palsana">Palsana</option>
-                    <option value="Pandesara">Pandesara</option>
-                    <option value="Parle Point">Parle Point</option>
-                    <option value="Parvat Gam">Parvat Gam</option>
-                    <option value="Parvat Patiya">Parvat Patiya</option>
-                    <option value="Piplod">Piplod</option>
-                    <option value="Punagam">Punagam</option>
-                    <option value="Ramnagar">Ramnagar</option>
-                    <option value="Rander">Rander</option>
-                    <option value="Ring Road">Ring Road</option>
-                    <option value="Rustampura">Rustampura</option>
-                    <option value="Sachin">Sachin</option>
-                    <option value="Sagrampura">Sagrampura</option>
-                    <option value="Saiyadpura">Saiyadpura</option>
-                    <option value="Salabatpura">Salabatpura</option>
-                    <option value="Saniya Gam">Saniya Gam</option>
-                    <option value="Saroli">Saroli</option>
-                    <option value="Shahpor">Shahpor</option>
-                    <option value="Simada">Simada</option>
-                    <option value="Sonifalia">Sonifalia</option>
-                    <option value="Tadwadi">Tadwadi</option>
-                    <option value="Tathiya">Tathiya</option>
-                    <option value="Uchchhal">Uchchhal</option>
-                    <option value="Udhna">Udhna</option>
-                    <option value="Umbhel">Umbhel</option>
-                    <option value="Unn">Unn</option>
-                    <option value="Varachha">Varachha</option>
-                    <option value="Ved Road">Ved Road</option>
-                    <option value="Velnja">Velnja</option>
-                    <option value="Vesu">Vesu</option>
-                    <option value="Wadifalia">Wadifalia</option>
-                    <option value="Yogi Chowk">Yogi Chowk</option>
-                    <option value="Other">Other (Please Specify)</option>
-                </select>
-                <input type="text" id="areaOther" placeholder="Type area name" style="display:none; margin-top: 5px;">
-                <input type="hidden" name="area" id="areaField">
-            </div>
-            <div style="flex:1;"><label>Pincode *</label><input type="text" name="pincode" required></div>
-        </div>
-        
-        <label>Device Details *</label>
-        <div style="display:flex; gap:10px;">
-            <input type="text" name="brand" placeholder="Brand" required>
-            <input type="text" name="modelNumber" placeholder="Model No" required>
-        </div>
-        
-        <label>Problem Details *</label><textarea name="problem" placeholder="What is the issue?" required></textarea>
-        
-        <label>Dealer Shop Name * <span class="sub-label">(Type NA if not applicable)</span></label>
-        <input type="text" name="dealerName" required>
-        
-        <input type="hidden" name="complaintNo" id="cNoField">
-        
-        <button type="submit" id="subBtn">Submit Complaint</button>
-    </form>
-</div>
+    <p class="foot">Rama Electronics, Surat</p>
+</main>
+
 <script>
     const scriptURL = 'https://script.google.com/macros/s/AKfycby-dCz98IG73h7gWufYxeXJQUUo9XG-wdcPgNzGqoOYfE-x-6Wa68feDkKzluQbXBQi/exec';
-    const ADMIN_WHATSAPP = "919624870096"; 
+    const ADMIN_WHATSAPP = "919624870096";
     const DASHBOARD_LINK = "https://yanshi-creator.github.io/Complaint-form/admin.html";
 
+    const form = document.getElementById('complaintForm');
+    const btn = document.getElementById('subBtn');
+    const msg = document.getElementById('formMsg');
+
     function checkOtherArea() {
-        var dropdown = document.getElementById("areaDropdown");
-        var otherInput = document.getElementById("areaOther");
-        if (dropdown.value === "Other") {
-            otherInput.style.display = "block";
-            otherInput.required = true;
-        } else {
-            otherInput.style.display = "none";
-            otherInput.required = false;
-        }
+        const dropdown = document.getElementById("areaDropdown");
+        const otherInput = document.getElementById("areaOther");
+        const isOther = dropdown.value === "Other";
+        otherInput.hidden = !isOther;
+        otherInput.required = isOther;
+        if (isOther) otherInput.focus();
     }
 
-    const form = document.getElementById('complaintForm');
-    form.addEventListener('submit', e => {
+    function showMsg(text, kind) { msg.textContent = text; msg.className = 'msg ' + kind; msg.hidden = false; }
+
+    // Phone and pincode: digits only
+    ['phone', 'pincode'].forEach((id) => document.getElementById(id).addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, ''); }));
+
+    form.addEventListener('submit', (e) => {
         e.preventDefault();
-        
-        const btn = document.getElementById('subBtn');
-        btn.innerText = "Checking Details...";
+        msg.hidden = true;
+        if (!form.checkValidity()) {
+            const bad = form.querySelector(':invalid');
+            const name = bad?.labels?.[0]?.textContent.replace('*', '').trim() || 'a required field';
+            showMsg(bad?.id === 'phone' ? 'Enter a 10-digit mobile number.' : bad?.id === 'pincode' ? 'Enter the 6-digit pincode.' : `Please fill in ${name}.`, 'err');
+            bad?.focus();
+            return;
+        }
+
+        btn.textContent = "Submitting…";
         btn.disabled = true;
 
         const dropdownVal = document.getElementById('areaDropdown').value;
-        const otherVal = document.getElementById('areaOther').value;
+        const otherVal = document.getElementById('areaOther').value.trim();
         const finalAreaLocation = (dropdownVal === "Other") ? otherVal : dropdownVal;
-        
         document.getElementById('areaField').value = finalAreaLocation;
 
-        // UPDATED: Generates a truly unique ID using the current time + random numbers
-        // This ensures the Google Apps Script will never confuse two complaints
-        const timePart = Date.now().toString().slice(-4); 
+        // Unique ID from the current time + random digits, so two complaints never clash
+        const timePart = Date.now().toString().slice(-4);
         const randomPart = Math.floor(1000 + Math.random() * 9000);
         const newComplaintNo = "RMA-" + timePart + "-" + randomPart;
-        
         document.getElementById('cNoField').value = newComplaintNo;
-        
+
         fetch(scriptURL, { method: 'POST', body: new FormData(form) })
-        .then(response => response.json())
-        .then(data => { 
-            if (data.result === "Duplicate") {
-                alert("⚠️ DUPLICATE COMPLAINT DETECTED ⚠️\n\nA complaint for this Customer Name and Problem was already submitted in the last 24 hours.");
-                btn.innerText = "Submit Complaint";
-                btn.disabled = false;
-            } else {
-                alert("Success! Your complaint is registered.\n\nYour Complaint No: " + newComplaintNo); 
-                
+            .then((response) => response.json())
+            .then((data) => {
+                if (data.result === "Duplicate") {
+                    showMsg("This complaint is already registered. A complaint for this customer name and problem was submitted in the last 24 hours.", 'warn');
+                    return;
+                }
                 const waMessage = `NEW - ${newComplaintNo} - ${finalAreaLocation}\n${DASHBOARD_LINK}`;
                 const waLink = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(waMessage)}`;
-                window.open(waLink, '_blank'); 
-
+                document.getElementById('doneNo').textContent = newComplaintNo;
+                document.getElementById('waBtn').href = waLink;
+                document.getElementById('formView').hidden = true;
+                document.getElementById('doneView').hidden = false;
+                window.scrollTo(0, 0);
+                window.open(waLink, '_blank');
                 form.reset();
-                document.getElementById('areaOther').style.display = "none";
-                document.getElementById('areaOther').required = false;
-                
-                btn.innerText = "Submit Complaint";
-                btn.disabled = false;
-            }
-        })
-        .catch(error => {
-            alert("An error occurred. Please try again.");
-            btn.innerText = "Submit Complaint";
-            btn.disabled = false;
-        });
+                checkOtherArea();
+            })
+            .catch(() => showMsg("Couldn't submit. Check your internet connection and try again.", 'err'))
+            .finally(() => { btn.textContent = "Submit Complaint"; btn.disabled = false; });
+    });
+
+    document.getElementById('againBtn').addEventListener('click', () => {
+        document.getElementById('doneView').hidden = true;
+        document.getElementById('formView').hidden = false;
+        document.getElementById('name').focus();
     });
 </script>
 </body>
