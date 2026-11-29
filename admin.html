@@ -89,7 +89,7 @@
         .prob-box small { display: block; color: var(--amber); font-size: 11px; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 2px; }
         .suggest { margin-top: 10px; padding: 8px 12px; border-radius: 10px; background: #eef0ff; color: #3b3fb6; font-size: 13px; }
         .suggest b { font-weight: 700; }
-        .quick { display: flex; gap: 8px; margin-top: 12px; }
+        .quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-top: 12px; }
         .quick a { flex: 1; text-align: center; padding: 10px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 14px; border: 1.5px solid var(--line); color: var(--ink-2); background: var(--card); }
         .quick a.call { border-color: #c9dafc; color: var(--blue); background: var(--blue-soft); }
         .quick a.wa { border-color: #bff0d3; color: #128c4a; background: #e9fbf1; }
@@ -496,7 +496,8 @@
                     <div class="quick">
                         <a class="call" href="tel:${esc(phoneDigits)}">Call</a>
                         <a href="https://maps.google.com/?q=${mapsQ}" target="_blank" rel="noopener">Map</a>
-                        ${isAdmin() ? `<a class="wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a>` : `<a class="omw" href="https://wa.me/${esc(wa91)}?text=${encodeURIComponent(omw)}" target="_blank" rel="noopener">On my way</a>`}
+                        <a class="wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Share on WhatsApp</a>
+                        ${isAdmin() ? '' : `<a class="omw" href="https://wa.me/${esc(wa91)}?text=${encodeURIComponent(omw)}" target="_blank" rel="noopener">On my way</a>`}
                     </div>
                     <textarea id="rem-${safeId}" class="remark-box" rows="2" placeholder="Tech notes: what was done, or why is it incomplete?"></textarea>
                     <div class="chips">${QUICK_REMARKS.map((r) => `<button type="button" onclick="addRemark('${safeId}', '${esc(r)}')">${esc(r)}</button>`).join('')}</div>
