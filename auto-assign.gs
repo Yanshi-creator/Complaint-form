@@ -11,6 +11,9 @@
  *    Technicians marked "away today" in the admin app get no new jobs, and jobs this script gave them
  *    that haven't been started move to someone else.
  * 2. Lets the admin app assign, reassign, run auto-assign and mark people away (the buttons in admin.html).
+ * 3. Keeps the team: technician logins, passwords, who is active, and the quick-note buttons.
+ *    Admin manages all of it from "Manage team" in admin.html. The first time it runs it starts with
+ *    the logins you already use (santosh, rakesh, ajay and admin, same passwords).
  *
  * It never changes a technician that a person typed into the sheet or picked in the admin app,
  * except when the admin reassigns it. Every cell it fills gets a note saying why.
@@ -31,7 +34,17 @@
 
 var AA_SHEET_ID = 'PASTE_YOUR_SHEET_ID_HERE';
 var AA_KEY = 'rama-7Kq2-assign';                 // must match ASSIGN_KEY in admin.html
-var AA_ALLOWED_TECHS = ['SANTOSH', 'RAKESH', 'AJAY'];
+// Starting team, used only the very first time. After that, change it from "Manage team" in the admin app.
+var AA_DEFAULT_TEAM = {
+  admins: [{ id: 'admin', pass: 'admin123', name: 'Admin' }],
+  techs: [
+    { id: 'santosh', pass: '1234', name: 'SANTOSH', active: true },
+    { id: 'rakesh', pass: '1234', name: 'RAKESH', active: true },
+    { id: 'ajay', pass: '1234', name: 'AJAY', active: true },
+  ],
+  faults: ['Not working', 'No sound', 'No bass', 'Woofer not working', 'Wire problem', 'Switch problem', 'Swing problem'],
+  outcomes: ['Repaired on site', 'Part required', 'Customer not available', 'Taken to workshop', 'Installed', 'Under warranty', 'Customer refused'],
+};
 var AA_MAX_OPEN = 8;            // try not to give anyone more open jobs than this
 var AA_FILL_NEW_AREAS = true;   // new area nobody has covered: give it to the least busy technician
 var AA_MOVE_AWAY_JOBS = true;   // move unstarted auto-assigned jobs off someone who is away today
@@ -70,10 +83,19 @@ function doGet(e) {
   var p = (e && e.parameter) || {};
   if (p.key !== AA_KEY) return aaJson_({ ok: false, error: 'Not allowed' });
   try {
+    // Open to anyone with the app: logging in and the public team list (no passwords).
+    if (p.action === 'login') return aaJson_(aaLogin_(p.user, p.pass));
+    if (p.action === 'team') return aaJson_(aaPublicTeam_());
+    // Everything else needs the admin's ID and password.
+    if (!aaIsAdmin_(p.user, p.pass)) return aaJson_({ ok: false, error: 'Admin login needed' });
     if (p.action === 'assign') return aaJson_(aaAssign_(p.complaintNo, p.tech));
     if (p.action === 'autoassign') return aaJson_({ ok: true, assigned: autoAssignNow() });
     if (p.action === 'away') return aaJson_(aaSetAway_(p.tech, p.away === '1'));
-    if (p.action === 'status') return aaJson_({ ok: true, away: aaAwayToday_(), techs: AA_ALLOWED_TECHS });
+    if (p.action === 'status') return aaJson_({ ok: true, away: aaAwayToday_(), techs: aaActiveTechs_() });
+    if (p.action === 'teamFull') return aaJson_({ ok: true, team: aaTeam_() });
+    if (p.action === 'saveTech') return aaJson_(aaSaveTech_(p));
+    if (p.action === 'saveAdminPass') return aaJson_(aaSaveAdminPass_(p.user, p.newPass));
+    if (p.action === 'saveNotes') return aaJson_(aaSaveNotes_(p.faults, p.outcomes));
     return aaJson_({ ok: false, error: 'Unknown action' });
   } catch (err) {
     return aaJson_({ ok: false, error: String(err) });
@@ -84,7 +106,7 @@ function aaJson_(o) { return ContentService.createTextOutput(JSON.stringify(o)).
 
 function aaAssign_(complaintNo, tech) {
   var t = String(tech || '').trim().toUpperCase();
-  if (t && AA_ALLOWED_TECHS.indexOf(t) < 0) return { ok: false, error: 'Unknown technician' };
+  if (t && aaAllTechs_().indexOf(t) < 0) return { ok: false, error: 'Unknown technician' };
   var lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     var found = aaFindSheet_();
@@ -111,12 +133,78 @@ function aaAwayToday_() {
 }
 function aaSetAway_(tech, away) {
   var t = String(tech || '').trim().toUpperCase();
-  if (AA_ALLOWED_TECHS.indexOf(t) < 0) return { ok: false, error: 'Unknown technician' };
+  if (aaAllTechs_().indexOf(t) < 0) return { ok: false, error: 'Unknown technician' };
   var list = aaAwayToday_().filter(function (x) { return x !== t; });
   if (away) list.push(t);
   PropertiesService.getScriptProperties().setProperty('away', JSON.stringify({ date: aaToday_(), techs: list }));
   if (away) autoAssignNow();
   return { ok: true, away: list };
+}
+
+/* ---------------- team ---------------- */
+function aaTeam_() {
+  var raw = PropertiesService.getScriptProperties().getProperty('team');
+  if (raw) return JSON.parse(raw);
+  aaSaveTeam_(AA_DEFAULT_TEAM);
+  return JSON.parse(JSON.stringify(AA_DEFAULT_TEAM));
+}
+function aaSaveTeam_(team) { PropertiesService.getScriptProperties().setProperty('team', JSON.stringify(team)); }
+// A technician's name is what the sheet's Tech column uses, e.g. SANTOSH.
+function aaAllTechs_() { return aaTeam_().techs.map(function (t) { return t.name; }); }
+function aaActiveTechs_() { return aaTeam_().techs.filter(function (t) { return t.active !== false; }).map(function (t) { return t.name; }); }
+function aaIsAdmin_(user, pass) {
+  var u = String(user || '').trim().toLowerCase();
+  return aaTeam_().admins.some(function (a) { return a.id === u && a.pass === String(pass || ''); });
+}
+function aaLogin_(user, pass) {
+  var u = String(user || '').trim().toLowerCase(), pw = String(pass || ''), team = aaTeam_();
+  var a = team.admins.filter(function (x) { return x.id === u && x.pass === pw; })[0];
+  if (a) return { ok: true, role: 'admin', id: a.id, name: 'ALL' };
+  var t = team.techs.filter(function (x) { return x.id === u && x.pass === pw; })[0];
+  if (!t) return { ok: false, error: 'Incorrect ID or password.' };
+  if (t.active === false) return { ok: false, error: 'This login has been switched off. Ask the admin.' };
+  return { ok: true, role: 'tech', id: t.id, name: t.name };
+}
+function aaPublicTeam_() {
+  var team = aaTeam_();
+  return { ok: true, techs: team.techs.map(function (t) { return { id: t.id, name: t.name, active: t.active !== false }; }), faults: team.faults, outcomes: team.outcomes };
+}
+// Add a technician, or change one's password / switch them on or off.
+// Names can't change, because past complaints in the sheet use the name.
+function aaSaveTech_(p) {
+  var id = String(p.id || '').trim().toLowerCase();
+  if (!/^[a-z0-9._-]{2,20}$/.test(id)) return { ok: false, error: 'User ID: 2 to 20 letters or numbers, no spaces.' };
+  var team = aaTeam_();
+  if (team.admins.some(function (a) { return a.id === id; })) return { ok: false, error: 'That user ID is taken.' };
+  var t = team.techs.filter(function (x) { return x.id === id; })[0];
+  if (!t) {
+    var name = String(p.name || '').trim().toUpperCase().replace(/\s+/g, ' ');
+    if (!name) return { ok: false, error: 'Enter the technician\'s name.' };
+    if (team.techs.some(function (x) { return x.name === name; })) return { ok: false, error: 'A technician with that name already exists.' };
+    if (String(p.techPass || '').length < 4) return { ok: false, error: 'Password: at least 4 characters.' };
+    team.techs.push({ id: id, pass: String(p.techPass), name: name, active: true });
+  } else {
+    if (p.techPass) { if (String(p.techPass).length < 4) return { ok: false, error: 'Password: at least 4 characters.' }; t.pass = String(p.techPass); }
+    if (p.active === '0' || p.active === '1') t.active = p.active === '1';
+  }
+  aaSaveTeam_(team);
+  return { ok: true, team: team };
+}
+function aaSaveAdminPass_(user, newPass) {
+  if (String(newPass || '').length < 6) return { ok: false, error: 'Admin password: at least 6 characters.' };
+  var team = aaTeam_(), u = String(user || '').trim().toLowerCase();
+  team.admins.forEach(function (a) { if (a.id === u) a.pass = String(newPass); });
+  aaSaveTeam_(team);
+  return { ok: true };
+}
+// Quick-note buttons, sent as "a|b|c".
+function aaSaveNotes_(faults, outcomes) {
+  var clean = function (v) { return String(v || '').split('|').map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 30); };
+  var team = aaTeam_();
+  if (faults != null) team.faults = clean(faults);
+  if (outcomes != null) team.outcomes = clean(outcomes);
+  aaSaveTeam_(team);
+  return { ok: true, faults: team.faults, outcomes: team.outcomes };
 }
 
 /* ---------------- auto-assign ---------------- */
@@ -135,7 +223,7 @@ function autoAssignNow() {
     var notes = sheet.getRange(2, col.tech + 1, last - 1, 1).getNotes();
     var now = Date.now();
     var away = aaAwayToday_();
-    var techs = AA_ALLOWED_TECHS.filter(function (t) { return away.indexOf(t) < 0; });
+    var techs = aaActiveTechs_().filter(function (t) { return away.indexOf(t) < 0; });
     if (!techs.length) return 0;
 
     var isOpen = function (r) { return col.status < 0 || String(r[col.status]).trim().toLowerCase() === 'open'; };
@@ -143,10 +231,11 @@ function autoAssignNow() {
 
     // History and current workload.
     var byPhone = {}, byArea = {}, byPin = {}, byBrand = {}, load = {};
-    AA_ALLOWED_TECHS.forEach(function (t) { load[t] = 0; });
+    var everyone = aaAllTechs_();
+    everyone.forEach(function (t) { load[t] = 0; });
     data.forEach(function (r) {
       var tech = techOf(r);
-      if (!tech || AA_ALLOWED_TECHS.indexOf(tech) < 0) return;
+      if (!tech || everyone.indexOf(tech) < 0) return;
       if (isOpen(r)) load[tech]++;
       var when = col.date >= 0 ? new Date(r[col.date]).getTime() : 0;
       var w = when && (now - when) < 30 * 86400000 ? 2 : 1;

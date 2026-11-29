@@ -130,13 +130,43 @@
         .area-head a { text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--blue); text-decoration: none; font-weight: 700; }
         .route-btn { display: block; width: 100%; margin-bottom: 12px; padding: 12px; border-radius: 12px; border: 1.5px solid #c9dafc; background: var(--blue-soft); color: var(--blue); font-weight: 800; font-size: 15px; text-align: center; text-decoration: none; }
         .quick a.omw { border-color: #bff0d3; color: #128c4a; background: #e9fbf1; }
+        .head-btns { display: flex; gap: 8px; }
+        .chip-label { margin: 12px 0 0; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--mute); }
+        .chip-label + .chips { margin-top: 6px; }
+        .chips button.fault { border-color: #f6d9a8; background: #fff8eb; color: #8a5a00; }
+        .chips button.mine { border-color: #c9cdf5; background: #eef0ff; color: #3b3fb6; }
+        .chips button:active { transform: scale(0.97); }
+        .overlay { position: fixed; inset: 0; background: rgba(11,20,40,0.45); z-index: 40; display: flex; justify-content: center; align-items: flex-start; overflow-y: auto; padding: 16px 12px 40px; }
+        .panel { background: var(--card); border-radius: 16px; width: 100%; max-width: 560px; padding: 18px 16px 22px; box-shadow: 0 20px 60px rgba(0,0,0,0.25); }
+        .panel-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .panel-top h2 { margin: 0; font-size: 19px; color: var(--navy); }
+        .close-x { border: 0; background: var(--bg); width: 36px; height: 36px; border-radius: 10px; font-size: 18px; }
+        .panel h3 { margin: 22px 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mute); }
+        .panel .help { color: var(--mute); font-size: 13px; margin: 4px 0 0; }
+        .tech-row { border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+        .tech-row.off { background: var(--bg); }
+        .tech-row .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .tech-row b { font-size: 15px; }
+        .tech-row small { color: var(--mute); font-size: 12px; display: block; }
+        .switch { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+        .switch input { width: 18px; height: 18px; }
+        .pw-row { display: flex; gap: 6px; margin-top: 8px; }
+        .pw-row input, .add-form input, .panel textarea { flex: 1; min-width: 0; padding: 9px 10px; border: 1.5px solid var(--line); border-radius: 9px; font: 400 14px var(--font); }
+        .panel textarea { width: 100%; min-height: 120px; resize: vertical; }
+        .add-form { display: grid; gap: 8px; }
+        .add-form .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .save-btn { border: 0; border-radius: 9px; background: var(--blue); color: #fff; font-weight: 700; font-size: 14px; padding: 9px 14px; white-space: nowrap; }
+        .save-btn:disabled { opacity: 0.6; }
+        .notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .notes-grid label { font-size: 12px; font-weight: 700; color: var(--ink-2); display: grid; gap: 4px; }
+        @media (max-width: 420px) { .notes-grid, .add-form .two { grid-template-columns: 1fr; } }
         @media (max-width: 380px) { .meta { grid-template-columns: 1fr; } .stats .stat b { font-size: 19px; } }
     </style>
 </head>
 <body>
     <header class="header">
         <div><h1>RAMA ELECTRONICS</h1><small>Field Technician App</small></div>
-        <button id="logoutBtn" class="logout-btn" hidden onclick="logout()">Log out</button>
+        <div class="head-btns"><button id="teamBtn" class="logout-btn" hidden onclick="openTeam()">Team</button><button id="logoutBtn" class="logout-btn" hidden onclick="logout()">Log out</button></div>
     </header>
 
     <div id="login-screen">
@@ -185,6 +215,13 @@
         <div id="list-done" hidden></div>
     </div>
 
+    <div class="overlay" id="teamPanel" hidden onclick="if (event.target === this) closeTeam()">
+        <div class="panel" role="dialog" aria-modal="true" aria-labelledby="teamTitle">
+            <div class="panel-top"><h2 id="teamTitle">Manage team</h2><button class="close-x" onclick="closeTeam()" aria-label="Close">✕</button></div>
+            <div id="teamBody"><div class="loading">Loading…</div></div>
+        </div>
+    </div>
+
     <div class="toast" id="toast" role="status" hidden></div>
 
     <script>
@@ -201,7 +238,9 @@
         const ASSIGN_URL = '';
         const ASSIGN_KEY = 'rama-7Kq2-assign';
         const SHOP_NAME = 'Rama Electronics';
-        const QUICK_REMARKS = ['Repaired on site', 'Part required', 'Customer not available', 'Taken to workshop', 'Installed', 'Under warranty', 'Customer refused'];
+        // Quick notes. Admin can change these in "Manage team" once ASSIGN_URL is set.
+        let FAULTS = ['Not working', 'No sound', 'No bass', 'Woofer not working', 'Wire problem', 'Switch problem', 'Swing problem'];
+        let OUTCOMES = ['Repaired on site', 'Part required', 'Customer not available', 'Taken to workshop', 'Installed', 'Under warranty', 'Customer refused'];
 
         let currentTech = "";
         let allData = [];     // every complaint (used for suggestions)
@@ -210,11 +249,13 @@
         let currentTab = 'open';
         let autoRefreshInterval;
         let awayToday = [];
-        const TECHS = Object.values(accounts).map((a) => a.excelName).filter((t) => t !== 'ALL');
+        let TECHS = Object.values(accounts).map((a) => a.excelName).filter((t) => t !== 'ALL');
+        let session = null;   // { id, name, role, pass (admin only) }
         const nice = (t) => t ? t.charAt(0) + t.slice(1).toLowerCase() : '';
         const isToday = (d) => new Date(d).toDateString() === new Date().toDateString();
         async function api(params) {
-            const q = new URLSearchParams({ key: ASSIGN_KEY, ...params, t: Date.now() });
+            const auth = session && session.role === 'admin' ? { user: session.id, pass: session.pass } : {};
+            const q = new URLSearchParams({ key: ASSIGN_KEY, ...auth, ...params, t: Date.now() });
             const r = await fetch(`${ASSIGN_URL}?${q}`, { cache: 'no-store' });
             const j = await r.json();
             if (!j.ok) throw new Error(j.error || 'Failed');
@@ -228,23 +269,50 @@
         function toast(text, ms = 2500) { const t = $('toast'); t.textContent = text; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, ms); }
 
         window.onload = () => {
-            const savedSession = localStorage.getItem("ramaTechUser");
-            if (savedSession && accounts[savedSession]) processLogin(savedSession);
+            let saved = null;
+            try { saved = JSON.parse(localStorage.getItem('ramaSession') || 'null'); } catch (e) { saved = null; }
+            // Older saved logins only stored the user ID.
+            const old = localStorage.getItem('ramaTechUser');
+            if (!saved && old && accounts[old]) saved = { id: old, name: accounts[old].excelName, role: old === 'admin' ? 'admin' : 'tech', pass: old === 'admin' ? accounts[old].pass : '' };
+            if (saved && saved.name) processLogin(saved);
         };
 
-        function checkLogin() {
+        // With ASSIGN_URL set, logins are checked against the team the admin manages.
+        // Without it (or if Google can't be reached), the built-in logins above are used.
+        async function checkLogin() {
             const user = $('userid').value.trim().toLowerCase();
             const pass = $('password').value.trim();
-            if (accounts[user] && accounts[user].pass === pass) {
-                localStorage.setItem("ramaTechUser", user);
-                processLogin(user);
-            } else {
-                $('login-error').hidden = false;
+            const err = $('login-error'); err.hidden = true;
+            let s = null;
+            if (ASSIGN_URL) {
+                try {
+                    const r = await fetch(`${ASSIGN_URL}?${new URLSearchParams({ key: ASSIGN_KEY, action: 'login', user, pass, t: Date.now() })}`, { cache: 'no-store' }).then((x) => x.json());
+                    if (!r.ok) { err.textContent = r.error || 'Incorrect ID or password.'; err.hidden = false; return; }
+                    s = { id: r.id, name: r.name, role: r.role, pass: r.role === 'admin' ? pass : '' };
+                } catch (e) { /* offline: fall through to built-in logins */ }
             }
+            if (!s && accounts[user] && accounts[user].pass === pass) s = { id: user, name: accounts[user].excelName, role: user === 'admin' ? 'admin' : 'tech', pass: user === 'admin' ? pass : '' };
+            if (!s) { err.textContent = 'Incorrect ID or password.'; err.hidden = false; return; }
+            localStorage.setItem('ramaSession', JSON.stringify(s));
+            localStorage.removeItem('ramaTechUser');
+            processLogin(s);
         }
 
-        function processLogin(userId) {
-            currentTech = accounts[userId].excelName;
+        // Loads the team list and quick notes. Logs a technician out if the admin switched their login off.
+        async function syncTeam() {
+            try {
+                const t = await api({ action: 'team' });
+                TECHS = t.techs.filter((x) => x.active).map((x) => x.name);
+                if (Array.isArray(t.faults)) FAULTS = t.faults;
+                if (Array.isArray(t.outcomes)) OUTCOMES = t.outcomes;
+                if (!isAdmin() && !TECHS.includes(currentTech)) { logout(); $('login-error').textContent = 'Your login has been switched off. Ask the admin.'; $('login-error').hidden = false; }
+            } catch (e) { /* keep what we have */ }
+        }
+
+        function processLogin(s) {
+            session = s;
+            currentTech = s.name;
+            $('teamBtn').hidden = !isAdmin();
             $('login-screen').hidden = true;
             $('dashboard').hidden = false;
             $('logoutBtn').hidden = false;
@@ -255,8 +323,10 @@
         }
 
         function logout() {
-            localStorage.removeItem("ramaTechUser");
+            localStorage.removeItem("ramaTechUser"); localStorage.removeItem('ramaSession');
+            session = null; currentTech = '';
             clearInterval(autoRefreshInterval);
+            $('teamBtn').hidden = true; $('teamPanel').hidden = true;
             $('userid').value = ""; $('password').value = "";
             $('login-error').hidden = true;
             $('login-screen').hidden = false;
@@ -282,6 +352,7 @@
                     const techAssigned = (item.tech || "").toUpperCase();
                     return (isAdmin() || techAssigned.includes(currentTech));
                 });
+                if (ASSIGN_URL) await syncTeam();
                 if (isAdmin() && ASSIGN_URL) { try { awayToday = (await api({ action: 'status' })).away || []; } catch (e) { /* keep last */ } }
                 $('lastSync').textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}. Refreshes every minute.`;
                 updateAreaDropdown();
@@ -326,7 +397,7 @@
             if (!isAdmin()) { $('teamBox').hidden = true; return; }
             const open = globalData.filter((x) => x.status === 'Open');
             const counts = {};
-            Object.values(accounts).forEach((a) => { if (a.excelName !== 'ALL') counts[a.excelName] = 0; });
+            TECHS.forEach((t) => { counts[t] = 0; });
             let unassigned = 0;
             open.forEach((x) => { const t = (x.tech || '').trim().toUpperCase(); if (!t) unassigned++; else counts[t] = (counts[t] || 0) + 1; });
             const chip = (key, label, n, cls = '') => `<button class="team-chip ${cls}" aria-pressed="${techFilter === key}" onclick="setTechFilter('${esc(key)}')">${esc(label)}<b>${n}</b></button>`;
@@ -457,6 +528,7 @@
                         `🔗 *Dashboard:* ${DASHBOARD_LINK}`;
 
             const sug = isAdmin() && isPending && !tech ? suggestTech(item) : null;
+            const myNotes = isPending ? usualNotes(isAdmin() ? tech.toUpperCase() : currentTech) : [];
             const visits = pastVisits(item);
             const wa91 = phoneDigits.length === 10 ? '91' + phoneDigits : phoneDigits;
             const myName = isAdmin() ? 'the technician' : nice(currentTech);
@@ -500,7 +572,9 @@
                         ${isAdmin() ? '' : `<a class="omw" href="https://wa.me/${esc(wa91)}?text=${encodeURIComponent(omw)}" target="_blank" rel="noopener">On my way</a>`}
                     </div>
                     <textarea id="rem-${safeId}" class="remark-box" rows="2" placeholder="Tech notes: what was done, or why is it incomplete?"></textarea>
-                    <div class="chips">${QUICK_REMARKS.map((r) => `<button type="button" onclick="addRemark('${safeId}', '${esc(r)}')">${esc(r)}</button>`).join('')}</div>
+                    ${chipGroup('What was wrong', FAULTS, safeId, 'fault')}
+                    ${chipGroup('What I did', OUTCOMES, safeId, '')}
+                    ${myNotes.length ? chipGroup('Your usual notes', myNotes, safeId, 'mine') : ''}
                     <div class="btn-row">
                         <button class="c-btn ok" onclick="update(event, '${esc(cno)}', 'Completed')">Complete</button>
                         <button class="c-btn no" onclick="update(event, '${esc(cno)}', 'Incomplete')">Incomplete</button>
@@ -509,6 +583,25 @@
             </article>`;
         }
 
+        function chipGroup(label, list, id, cls) {
+            if (!list.length) return '';
+            return `<p class="chip-label">${esc(label)}</p><div class="chips">${list.map((r) => `<button type="button" class="${cls}" onclick="addRemark('${id}', this.textContent)">${esc(r)}</button>`).join('')}</div>`;
+        }
+        // The notes this technician types most often, learned from their past jobs.
+        function usualNotes(techName) {
+            if (!techName) return [];
+            const known = new Set([...FAULTS, ...OUTCOMES].map((x) => x.toLowerCase()));
+            const counts = {};
+            allData.filter((x) => x.status !== 'Open' && (x.tech || '').trim().toUpperCase() === techName && x.remarks)
+                .forEach((x) => String(x.remarks).split(/[.,;\n]+/).forEach((part) => {
+                    const t = part.trim().replace(/\s+/g, ' ');
+                    if (t.length < 3 || t.length > 40 || known.has(t.toLowerCase())) return;
+                    const k = t.toLowerCase();
+                    counts[k] = counts[k] || { text: t.charAt(0).toUpperCase() + t.slice(1), n: 0 };
+                    counts[k].n++;
+                }));
+            return Object.values(counts).filter((c) => c.n >= 2).sort((a, b) => b.n - a.n).slice(0, 6).map((c) => c.text);
+        }
         function addRemark(id, text) {
             const box = $('rem-' + id); if (!box) return;
             box.value = box.value.trim() ? `${box.value.trim()}. ${text}` : text;
@@ -534,6 +627,72 @@
                 btn.textContent = originalText;
                 btn.disabled = false;
             }
+        }
+
+        // ---------- Manage team (admin) ----------
+        let teamData = null;
+        async function openTeam() {
+            $('teamPanel').hidden = false;
+            if (!ASSIGN_URL) {
+                $('teamBody').innerHTML = `<p class="help">To add technicians and change logins from here, set up <b>auto-assign.gs</b> and paste its Web app URL into this page as ASSIGN_URL. Until then the logins are the ones written in this file.</p>`;
+                return;
+            }
+            $('teamBody').innerHTML = '<div class="loading">Loading…</div>';
+            try { teamData = (await api({ action: 'teamFull' })).team; renderTeamPanel(); }
+            catch (e) { $('teamBody').innerHTML = `<p class="help">Couldn't load the team: ${esc(e.message)}</p>`; }
+        }
+        function closeTeam() { $('teamPanel').hidden = true; }
+        function renderTeamPanel() {
+            const t = teamData;
+            $('teamBody').innerHTML = `
+                <p class="help">Changes work on every phone straight away. Switching a login off logs that person out and stops new jobs going to them. Their old jobs stay in the sheet.</p>
+                <h3>Technicians</h3>
+                ${t.techs.map((x) => `<div class="tech-row ${x.active === false ? 'off' : ''}">
+                    <div class="top"><div><b>${esc(nice(x.name))}</b><small>User ID: ${esc(x.id)} · Password: ${esc(x.pass)}</small></div>
+                        <label class="switch"><input type="checkbox" ${x.active !== false ? 'checked' : ''} onchange="saveTech({ id: '${esc(x.id)}', active: this.checked ? '1' : '0' }, this)"> Login on</label></div>
+                    <div class="pw-row"><input id="pw-${esc(x.id)}" type="text" placeholder="New password" autocomplete="off"><button class="save-btn" onclick="savePw('${esc(x.id)}', this)">Change</button></div>
+                </div>`).join('')}
+                <h3>Add a technician</h3>
+                <div class="add-form">
+                    <input id="newName" placeholder="Name, e.g. Mahesh" autocomplete="off">
+                    <div class="two"><input id="newId" placeholder="User ID, e.g. mahesh" autocapitalize="none" autocomplete="off"><input id="newPass" placeholder="Password" autocomplete="off"></div>
+                    <button class="save-btn" onclick="addTech(this)">Add technician</button>
+                    <p class="help">They log in with this user ID and password. Jobs show under their name in the sheet's Tech column.</p>
+                </div>
+                <h3>Quick notes for technicians</h3>
+                <div class="notes-grid">
+                    <label>What was wrong (one per line)<textarea id="faultsBox">${esc((t.faults || FAULTS).join('\n'))}</textarea></label>
+                    <label>What I did (one per line)<textarea id="outcomesBox">${esc((t.outcomes || OUTCOMES).join('\n'))}</textarea></label>
+                </div>
+                <button class="save-btn" style="margin-top:8px" onclick="saveNotes(this)">Save quick notes</button>
+                <h3>Admin password</h3>
+                <div class="pw-row"><input id="adminPw" type="text" placeholder="New admin password (6+ characters)" autocomplete="off"><button class="save-btn" onclick="saveAdminPw(this)">Change</button></div>`;
+        }
+        async function saveTech(params, el) {
+            if (el) el.disabled = true;
+            try { teamData = (await api({ action: 'saveTech', ...params })).team; toast('Saved'); renderTeamPanel(); await load(); }
+            catch (e) { toast(e.message, 4000); if (el) el.disabled = false; }
+        }
+        function savePw(id, btn) { const v = $('pw-' + id).value.trim(); if (!v) { toast('Type the new password first.'); return; } saveTech({ id, techPass: v }, btn); }
+        function addTech(btn) {
+            const name = $('newName').value.trim(), id = $('newId').value.trim().toLowerCase(), pass = $('newPass').value.trim();
+            if (!name || !id || !pass) { toast('Fill in name, user ID and password.'); return; }
+            saveTech({ id, name, techPass: pass }, btn);
+        }
+        async function saveNotes(btn) {
+            btn.disabled = true;
+            const list = (id) => $(id).value.split('\n').map((x) => x.trim()).filter(Boolean).join('|');
+            try { const r = await api({ action: 'saveNotes', faults: list('faultsBox'), outcomes: list('outcomesBox') }); FAULTS = r.faults; OUTCOMES = r.outcomes; toast('Quick notes saved'); renderCards(); }
+            catch (e) { toast(e.message, 4000); }
+            btn.disabled = false;
+        }
+        async function saveAdminPw(btn) {
+            const v = $('adminPw').value.trim();
+            if (v.length < 6) { toast('Use at least 6 characters.'); return; }
+            btn.disabled = true;
+            try { await api({ action: 'saveAdminPass', newPass: v }); session.pass = v; localStorage.setItem('ramaSession', JSON.stringify(session)); $('adminPw').value = ''; toast('Admin password changed'); }
+            catch (e) { toast(e.message, 4000); }
+            btn.disabled = false;
         }
     </script>
 </body>
